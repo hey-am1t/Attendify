@@ -77,6 +77,7 @@
                     <button id="logout-btn" class="text-xs font-bold px-3.5 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl transition border border-rose-100">
                         Logout
                     </button>
+
                 </div>
             </div>
 
@@ -89,10 +90,10 @@
                     📱 <span>Kiosk/User App</span>
                 </a>
                 <!-- Open Backend Google Sheet -->
-                <button id="open-sheet-btn" class="text-xs font-bold px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl transition inline-flex items-center gap-1.5 border border-amber-200/60">
-                    📊 <span>Raw Sheet Database</span>
+                <button id="open-sheet-btn" class="hidden text-xs font-bold px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl transition inline-flex items-center gap-1.5 border border-amber-200/60">
+               📊 <span>Raw Sheet Database</span>
                 </button>
-            </div>
+             </div>
         </header>
 
         <!-- KPI Metrics Grid -->
@@ -107,16 +108,27 @@
                 <p id="present-today" class="text-3xl font-black text-emerald-600 mt-2">-</p>
                 <span id="turnout-rate" class="text-[11px] text-emerald-700 font-semibold">- % Turnout</span>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-amber-100 bg-gradient-to-b from-white to-amber-50/20 shadow-sm">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Approved Leave</span>
-                <p id="on-leave-today" class="text-3xl font-black text-amber-600 mt-2">-</p>
-                <span class="text-[11px] text-amber-700 font-medium">Sanctioned absence</span>
+
+            <div id="leave-card" class="cursor-pointer bg-white p-5 rounded-2xl border border-amber-100 hover:border-amber-300 hover:shadow-md transition bg-gradient-to-b from-white to-amber-50/20 shadow-sm">
+             <div class="flex items-center justify-between">
+                 <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Approved Leave</span>
+               <span class="text-[10px] font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">View List ↗</span>
+                 </div>
+              <p id="on-leave-today" class="text-3xl font-black text-amber-600 mt-2">-</p>
+               <span class="text-[11px] text-amber-700 font-medium">Click to see staff on leave</span>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-rose-100 bg-gradient-to-b from-white to-rose-50/20 shadow-sm">
-                <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Absent / Unmarked</span>
-                <p id="absent-today" class="text-3xl font-black text-rose-600 mt-2">-</p>
-                <span class="text-[11px] text-rose-600 font-medium">No check-in detected</span>
-            </div>
+            
+            
+
+                <div id="absent-card" class="cursor-pointer bg-white p-5 rounded-2xl border border-rose-100 hover:border-rose-300 hover:shadow-md transition bg-gradient-to-b from-white to-rose-50/20 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Absent / Unmarked</span>
+                    <span class="text-[10px] font-bold text-rose-600 bg-rose-100/80 px-2 py-0.5 rounded-full">View List ↗</span>
+                  </div>
+                  <p id="absent-today" class="text-3xl font-black text-rose-600 mt-2">-</p>
+                    <span class="text-[11px] text-rose-600 font-medium">Click to see absent staff</span>
+                </div>
+
         </section>
 
         <!-- Pending Leave Section -->
@@ -173,6 +185,12 @@
             
             <div id="attendance-table-container" class="max-h-[560px] overflow-y-auto overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl relative"></div>
         </section>
+
+                <footer class="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                 <p class="font-medium">© 2027 <span class="font-bold text-slate-700">Attendify</span> • Amit Rao. All rights reserved.</p>
+                </footer>
+
+
     </div>
 
     <!-- In-App Face Lightbox Modal (Fixed Embed & Fallback) -->
@@ -198,6 +216,36 @@
         </div>
     </div>
 
+        <!-- Absent Employees List Modal -->
+<div id="absent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
+    <div class="bg-white p-5 md:p-6 rounded-2xl max-w-lg w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Absent / Unmarked Staff Today</h3>
+                <p id="absent-modal-subtitle" class="text-xs text-slate-500">Employees with no check-in & no approved leave</p>
+            </div>
+            <button id="close-absent-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+        </div>
+        <div id="absent-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-3 pr-1"></div>
+    </div>
+</div>
+
+
+<!-- Approved Leave Employees List Modal -->
+<div id="leave-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
+    <div class="bg-white p-5 md:p-6 rounded-2xl max-w-lg w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Staff on Approved Leave Today</h3>
+                <p id="leave-modal-subtitle" class="text-xs text-slate-500">Sanctioned leave records for today</p>
+            </div>
+            <button id="close-leave-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+        </div>
+        <div id="leave-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-3 pr-1"></div>
+    </div>
+</div>
+
+
     
     <!-- Fullscreen Loader -->
     <div id="loading-overlay" class="fixed inset-0 bg-white/75 backdrop-blur-sm flex items-center justify-center z-[300] hidden">
@@ -215,6 +263,8 @@
         let allData = { attendance: [], leave: [], employees: [], role: '', unit: '' };
         let currentUser = { email: '', password: '' };
         let currentFilteredAttendance = [];
+        let todaysAbsentEmployees = [];
+        let todaysApprovedLeaves = [];
 
         // --- CENTRAL AUDIT LOGGER ---
             async function logToSheet(actionName, details) {
@@ -269,6 +319,16 @@
             photoDriveLink: document.getElementById('photo-drive-link'),
             closePhotoModal: document.getElementById('close-photo-modal'),
             openSheetBtn: document.getElementById('open-sheet-btn'),
+            absentCard: document.getElementById('absent-card'),
+            absentModal: document.getElementById('absent-modal'),
+            absentListContainer: document.getElementById('absent-list-container'),
+            absentModalSubtitle: document.getElementById('absent-modal-subtitle'),
+            closeAbsentModal: document.getElementById('close-absent-modal'),
+            leaveCard: document.getElementById('leave-card'),
+            leaveModal: document.getElementById('leave-modal'),
+            leaveListContainer: document.getElementById('leave-list-container'),
+            leaveModalSubtitle: document.getElementById('leave-modal-subtitle'),
+            closeLeaveModal: document.getElementById('close-leave-modal'),
             };
 
         // --- UNIVERSAL DATE PARSER (Fixes DD/MM/YYYY vs MM/DD/YYYY Bug) ---
@@ -351,13 +411,31 @@
                 sessionStorage.setItem('attendify_admin_email', currentUser.email);
                 sessionStorage.setItem('attendify_admin_pass', currentUser.password);
                 
-                if (allData.role === 'SuperAdmin') {
-                    el.roleBadge.textContent = 'SUPER ADMIN (All Units)';
-                    el.roleBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border-emerald-200';
-                } else {
-                    el.roleBadge.textContent = `UNIT MANAGER (${allData.unit || 'Assigned'})`;
-                    el.roleBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border-blue-200';
-                }
+                
+                
+                // Jin specific units ko sheet access dena ho unka naam yahan likhein (sirf SuperAdmin ke liye [] khali chhod dein)
+const ALLOWED_SHEET_UNITS = [];  //"Unit-1, "Unit-2"
+
+if (allData.role === 'SuperAdmin') {
+    el.roleBadge.textContent = 'SUPER ADMIN (All Units)';
+    el.roleBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border-emerald-200';
+    el.openSheetBtn.classList.remove('hidden');
+} else {
+    el.roleBadge.textContent = `UNIT MANAGER (${allData.unit || 'Assigned'})`;
+    el.roleBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border-blue-200';
+    
+    // Sirf selected unit ke manager ko button dikhayein
+    if (ALLOWED_SHEET_UNITS.includes(String(allData.unit || '').trim())) {
+        el.openSheetBtn.classList.remove('hidden');
+    } else {
+        el.openSheetBtn.classList.add('hidden');
+    }
+}
+                
+
+
+
+
             } catch (error) {
                 el.loginError.textContent = error.message || 'Invalid Credentials.';
                 el.loginError.classList.remove('hidden');
@@ -374,6 +452,7 @@
             currentUser = { email: '', password: '' };
             el.mainDashboard.classList.add('hidden');
             el.loginModal.classList.remove('hidden');
+            el.openSheetBtn.classList.add('hidden');
         });
 
                 // Purani 3 lines ki jagah ye likhein:
@@ -453,22 +532,39 @@
             el.presentToday.textContent = presentCount;
 
             today.setHours(0, 0, 0, 0);
-            const onLeaveTodayIds = new Set(allData.leave
-                .filter(l => {
-                    const start = parseCustomDate(l.StartDate);
-                    const end = parseCustomDate(l.EndDate);
-                    if (!start || !end) return false;
-                    start.setHours(0,0,0,0);
-                    end.setHours(0,0,0,0);
-                    return l.Status === 'Approved' && today.getTime() >= start.getTime() && today.getTime() <= end.getTime();
-                })
-                .map(l => l.EmployeeID)
-            );
-            const leaveCount = onLeaveTodayIds.size;
-            el.onLeaveToday.textContent = leaveCount;
+const seenLeaveEmpIds = new Set();
+todaysApprovedLeaves = [];
 
-            const absentCount = Math.max(0, total - (presentCount + leaveCount));
-            el.absentToday.textContent = absentCount;
+allData.leave.forEach(l => {
+    const start = parseCustomDate(l.StartDate || l['Start Date']);
+    const end = parseCustomDate(l.EndDate || l['End Date']);
+    if (!start || !end) return;
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+
+    const status = String(l.Status || '').trim().toLowerCase();
+    const empId = String(l.EmployeeID || l['Employee ID'] || '').trim();
+
+    if (status === 'approved' && empId && today.getTime() >= start.getTime() && today.getTime() <= end.getTime()) {
+        if (!seenLeaveEmpIds.has(empId)) {
+            seenLeaveEmpIds.add(empId);
+            todaysApprovedLeaves.push(l);
+        }
+    }
+});
+
+const onLeaveTodayIds = seenLeaveEmpIds;
+const leaveCount = onLeaveTodayIds.size;
+el.onLeaveToday.textContent = leaveCount;
+
+            // Absent employees ki exact list filter karein
+                 todaysAbsentEmployees = allData.employees.filter(emp => {
+                const empId = String(emp.EmployeeID || emp['Employee ID'] || '').trim();
+                 return empId && !presentTodayIds.has(empId) && !onLeaveTodayIds.has(empId);
+                });
+
+                const absentCount = todaysAbsentEmployees.length;
+                el.absentToday.textContent = absentCount;
 
             const turnout = total > 0 ? ((presentCount / total) * 100).toFixed(0) : 0;
             el.turnoutRate.textContent = `${turnout}% Workforce Present`;
@@ -647,6 +743,82 @@
             el.photoModalImg.src = '';
         });
 
+
+        // --- ABSENT LIST MODAL CONTROLLER ---
+el.absentCard.addEventListener('click', () => {
+    el.absentModalSubtitle.textContent = `${new Date().toLocaleDateString('en-IN')} • Total ${todaysAbsentEmployees.length} Unmarked`;
+    
+    if (todaysAbsentEmployees.length === 0) {
+        el.absentListContainer.innerHTML = '<div class="py-8 text-center text-xs text-emerald-600 font-bold">Sabhi employees present hain ya approved leave par hain!</div>';
+    } else {
+        el.absentListContainer.innerHTML = todaysAbsentEmployees.map(emp => {
+            const name = emp.FullName || emp['Full Name'] || emp.Name || 'Unknown';
+            const id = emp.EmployeeID || emp['Employee ID'] || '-';
+            const dept = emp.Department || 'General';
+            const unit = emp.Unit || '';
+            return `
+                <div class="py-3 flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-slate-800">${name}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">${id} ${unit ? '• ' + unit : ''}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-bold text-[11px] border border-rose-100">${dept}</span>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    el.absentModal.classList.remove('hidden');
+    logToSheet('VIEW_ABSENT_LIST', `Viewed today's absent list (${todaysAbsentEmployees.length} staff)`);
+});
+
+el.closeAbsentModal.addEventListener('click', () => {
+    el.absentModal.classList.add('hidden');
+});
+
+
+// --- APPROVED LEAVE LIST MODAL CONTROLLER ---
+el.leaveCard.addEventListener('click', () => {
+    el.leaveModalSubtitle.textContent = `${new Date().toLocaleDateString('en-IN')} • Total ${todaysApprovedLeaves.length} On Leave`;
+
+    if (todaysApprovedLeaves.length === 0) {
+        el.leaveListContainer.innerHTML = '<div class="py-8 text-center text-xs text-slate-400 font-medium">Aaj koi bhi employee approved leave par nahi hai.</div>';
+    } else {
+        el.leaveListContainer.innerHTML = todaysApprovedLeaves.map(req => {
+            const empId = String(req.EmployeeID || req['Employee ID'] || '').trim();
+            const emp = allData.employees.find(e => String(e.EmployeeID || e['Employee ID'] || '').trim() === empId) || {};
+            const name = req.EmployeeName || req['Employee Name'] || emp.FullName || emp['Full Name'] || 'Unknown';
+            const leaveType = req.LeaveType || req['Leave Type'] || 'Leave';
+            const sDate = parseCustomDate(req.StartDate || req['Start Date']);
+            const eDate = parseCustomDate(req.EndDate || req['End Date']);
+            const reason = req.Reason || '';
+
+            return `
+                <div class="py-3 flex items-start justify-between gap-3 text-xs">
+                    <div>
+                        <div class="font-bold text-slate-800">${name}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">${empId} ${emp.Department ? '• ' + emp.Department : ''}</div>
+                        <div class="text-[11px] text-slate-500 mt-1">
+                            ${sDate ? sDate.toLocaleDateString('en-IN') : ''} → ${eDate ? eDate.toLocaleDateString('en-IN') : ''}
+                            ${reason ? ` • <span class="italic text-slate-400">${reason}</span>` : ''}
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 font-bold text-[11px] border border-amber-200/70 whitespace-nowrap">${leaveType}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    el.leaveModal.classList.remove('hidden');
+    logToSheet('VIEW_LEAVE_LIST', `Viewed today's approved leave list (${todaysApprovedLeaves.length} staff)`);
+});
+
+el.closeLeaveModal.addEventListener('click', () => {
+    el.leaveModal.classList.add('hidden');
+});
+
+
+
         // --- FILTER INITIALIZATION (MONTHS & DEPTS) ---
         function initializeFilters() {
             // Departments
@@ -779,5 +951,8 @@
         navigator.serviceWorker.register('serviceworker.js');
     }
     </script>
+
+
+
 </body>
 </html>
