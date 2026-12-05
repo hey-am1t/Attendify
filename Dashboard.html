@@ -3,134 +3,240 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Attendify</title>
+    <title>Attendify Pro Console</title>
     <meta name="theme-color" content="#4f46e5"/>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192x192.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
-        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
-        .table-header { position: sticky; top: 0; background-color: #f9fafb; z-index: 10; }
-        .loader { border: 4px solid rgba(0,0,0,0.1); border-left-color: #4f46e5; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .loader-ring { border: 3px solid #e2e8f0; border-top-color: #4f46e5; border-radius: 50%; width: 22px; height: 22px; animation: spin 0.8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        /* Custom scrollbar for tables */
-        .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c7c7cc; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a0a0a5; }
-        /* Fancy Button Style */
-        .fancy-btn {
-            padding: 10px 25px; border-radius: 50px; cursor: pointer; border: 0; background-color: white; 
-            box-shadow: rgb(0 0 0 / 5%) 0 0 8px; letter-spacing: 1.5px; text-transform: uppercase; 
-            font-size: 13px; font-weight: bold; transition: all 0.5s ease; color: #4f46e5;
-        }
-        .fancy-btn:hover {
-            letter-spacing: 3px; background-color: hsl(261deg 80% 48%); color: hsl(0, 0%, 100%); 
-            box-shadow: rgb(93 24 220) 0px 7px 29px 0px;
-        }
-        .fancy-btn:active {
-            letter-spacing: 3px; background-color: hsl(261deg 80% 48%); color: hsl(0, 0%, 100%); 
-            box-shadow: rgb(93 24 220) 0px 0px 0px 0px; transform: translateY(5px); transition: 100ms;
-        }
     </style>
 </head>
-<body class="p-2 md:p-6 lg:p-8">
+<body class="p-3 md:p-6 lg:p-8 text-slate-800 antialiased">
     
-    <div id="login-modal" class="fixed inset-0 bg-gray-900 bg-opacity-95 flex items-center justify-center z-[100] p-4">
-        <div class="bg-white p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
-            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Dashboard Login</h2>
-            <div class="space-y-5">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">User Name</label>
-                    <input type="email" id="login-email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="Enter Your Name😊">
+    <!-- Login Gateway -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+        <div class="bg-white p-7 md:p-9 rounded-2xl shadow-2xl w-full max-w-md border border-slate-100">
+            <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+                <img 
+                    src="https://raw.githubusercontent.com/hey-am1t/Attendify/refs/heads/main/icons/icon-192x192.png"
+          alt="Logo"
+          class="w-full h-full object-contain p-1"
+        >
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <h2 class="text-xl font-extrabold text-slate-900 leading-tight">Attendify Insight</h2>
+                    <p class="text-xs text-slate-500 font-medium">Attendance Management Gateway</p>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">User / Admin Email</label>
+                    <input type="text" id="login-email" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm" placeholder="Enter Admin Email or ID">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
                     <div class="relative">
-                        <input type="password" id="login-password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="•••••••">
-                        <button type="button" id="toggle-password" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 font-bold">👁️</button>
+                        <input type="password" id="login-password" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm" placeholder="••••••••">
+                        <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-600">SHOW</button>
                     </div>
                 </div>
-                <button id="login-submit-btn" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition flex justify-center items-center">Login</button>
-                <p id="login-error" class="text-red-500 text-sm text-center hidden bg-red-50 p-2 rounded-lg border border-red-100"></p>
+                <button id="login-submit-btn" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-200 flex justify-center items-center text-sm">Sign In</button>
+                <p id="login-error" class="text-rose-600 text-xs text-center font-semibold hidden bg-rose-50 p-2.5 rounded-xl border border-rose-100"></p>
             </div>
         </div>
     </div>
 
-    <div id="main-dashboard" class="max-w-7xl mx-auto space-y-6 md:space-y-8 hidden">
+    <!-- Main Dashboard Container -->
+    <div id="main-dashboard" class="max-w-7xl mx-auto space-y-6 hidden">
         
-    
-        <header class="flex flex-col md:flex-row md:justify-between md:items-end gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <div>
-                <h1 class="text-2xl md:text-4xl font-bold text-gray-800 tracking-tight">Dashboard</h1>
-                <div class="flex flex-wrap items-center gap-4 mt-3">
-                    <p id="user-role-badge" class="text-sm font-bold text-indigo-600 bg-indigo-50 inline-block px-3 py-1 rounded-full">Loading Role...</p>
-                    <button class="fancy-btn" onclick="window.open('https://hey-am1t.github.io/Attendify/index.html', '_blank')">Attendify App</button>
+        <!-- Header & Top App Bar -->
+        <header class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Attendify Console</h1>
+                        <span id="user-role-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider border">Authenticating...</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Multimodal telemetry, facial validation & operational control</p>
+                </div>
+                
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="refresh-data-btn" class="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition flex items-center gap-1.5" title="Fetch latest logs">
+                        🔄 <span>Sync Data</span>
+                    </button>
+                    <button id="logout-btn" class="text-xs font-bold px-3.5 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl transition border border-rose-100">
+                        Logout
+                    </button>
                 </div>
             </div>
-            <button id="logout-btn" class="text-sm font-bold text-red-600 hover:text-red-800 hover:bg-red-100 bg-red-50 px-5 py-2.5 rounded-lg transition w-full md:w-auto border border-red-100">Secure Logout</button>
+
+            <!-- Quick Action Apps Toolbar -->
+            <div class="pt-3 border-t border-slate-100 flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Quick Apps:</span>
+                
+                <!-- Open Web App -->
+                <a href="https://hey-am1t.github.io/Attendify/index.html" target="_blank" class="text-xs font-bold px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl transition inline-flex items-center gap-1.5 border border-indigo-100">
+                    📱 <span>Kiosk/User App</span>
+                </a>
+                <!-- Open Backend Google Sheet -->
+                <button id="open-sheet-btn" class="text-xs font-bold px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl transition inline-flex items-center gap-1.5 border border-amber-200/60">
+                    📊 <span>Raw Sheet Database</span>
+                </button>
+            </div>
         </header>
 
-        <main class="space-y-6 md:space-y-8">
-            <section id="metrics-section" class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-                <div class="card p-4 md:p-6 flex flex-col justify-center items-center md:items-start text-center md:text-left border border-gray-100">
-                    <p class="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">Total Staff</p>
-                    <p id="total-employees" class="text-3xl md:text-4xl font-black text-gray-800">-</p>
-                </div>
-                <div class="card p-4 md:p-6 flex flex-col justify-center items-center md:items-start text-center md:text-left border border-green-100 bg-green-50/30">
-                    <p class="text-xs md:text-sm font-bold text-green-600 uppercase tracking-wider mb-1">Present Today</p>
-                    <p id="present-today" class="text-3xl md:text-4xl font-black text-green-600">-</p>
-                </div>
-                <div class="card p-4 md:p-6 flex flex-col justify-center items-center md:items-start text-center md:text-left border border-yellow-100 bg-yellow-50/30 col-span-2 md:col-span-1">
-                    <p class="text-xs md:text-sm font-bold text-yellow-600 uppercase tracking-wider mb-1">On Leave</p>
-                    <p id="on-leave-today" class="text-3xl md:text-4xl font-black text-yellow-600">-</p>
-                </div>
-            </section>
+        <!-- KPI Metrics Grid -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Workforce</span>
+                <p id="total-employees" class="text-3xl font-black text-slate-800 mt-2">-</p>
+                <span class="text-[11px] text-slate-400 font-medium">Registered profiles</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-emerald-100 bg-gradient-to-b from-white to-emerald-50/20 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Present Today</span>
+                <p id="present-today" class="text-3xl font-black text-emerald-600 mt-2">-</p>
+                <span id="turnout-rate" class="text-[11px] text-emerald-700 font-semibold">- % Turnout</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-amber-100 bg-gradient-to-b from-white to-amber-50/20 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Approved Leave</span>
+                <p id="on-leave-today" class="text-3xl font-black text-amber-600 mt-2">-</p>
+                <span class="text-[11px] text-amber-700 font-medium">Sanctioned absence</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-rose-100 bg-gradient-to-b from-white to-rose-50/20 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Absent / Unmarked</span>
+                <p id="absent-today" class="text-3xl font-black text-rose-600 mt-2">-</p>
+                <span class="text-[11px] text-rose-600 font-medium">No check-in detected</span>
+            </div>
+        </section>
 
-            <section class="card p-4 md:p-6 border border-gray-100">
-                <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-6 bg-indigo-500 rounded-full block"></span> Pending Leave Requests
+        <!-- Pending Leave Section -->
+        <section class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse"></span> Pending Leave Approvals
                 </h2>
-                <div id="pending-leave-table-container" class="overflow-x-auto custom-scrollbar border border-gray-200 rounded-lg"></div>
-            </section>
+                <span id="pending-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 Pending</span>
+            </div>
+            <div id="pending-leave-table-container" class="overflow-x-auto custom-scrollbar border border-slate-100 rounded-xl"></div>
+        </section>
 
-            <section class="card p-4 md:p-6 border border-gray-100">
-                <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-6 bg-blue-500 rounded-full block"></span> Attendance Log
-                </h2>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200 items-end">
-                    <input type="text" id="name-filter" placeholder="Search Name/ID..." class="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
-                    <select id="department-filter" class="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500"><option value="">All Departments</option></select>
-                    
-                    <input type="date" id="date-filter" class="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 text-gray-700">
-                    
-                    <button id="apply-filter-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold p-2.5 rounded-md transition-colors text-sm shadow-sm">Apply Filter</button>
+        <!-- Attendance Logs Table & Universal Timeline Filters -->
+        <section class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base md:text-lg font-bold text-slate-900">Attendance Telemetry History</h2>
+                    <p class="text-xs text-slate-500">Access multi-month records with instant verification snapshots</p>
                 </div>
-                
-                <div id="attendance-table-container" class="h-[400px] md:h-[500px] overflow-y-auto overflow-x-auto custom-scrollbar border border-gray-200 rounded-lg relative"></div>
-            </section>
-        </main>
-        
-        <div id="loading-overlay" class="fixed inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-[200] hidden">
-            <div class="loader"></div>
+                <div class="flex items-center gap-2">
+                    <button id="clear-filters-btn" class="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
+                        ✕ Clear Filters
+                    </button>
+                    <button id="export-csv-btn" class="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition shadow-sm flex items-center gap-1.5">
+                        ⬇️ <span>Export CSV</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Filters Bar (Month, Specific Date, Name, Dept) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Search Staff</label>
+                    <input type="text" id="name-filter" placeholder="Name or Employee ID..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Department</label>
+                    <select id="department-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">All Departments</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Select Month</label>
+                    <select id="month-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                        <option value="ALL">All Available Months</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Specific Day (Optional)</label>
+                    <input type="date" id="date-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+            </div>
+            
+            <div id="attendance-table-container" class="max-h-[560px] overflow-y-auto overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl relative"></div>
+        </section>
+    </div>
+
+    <!-- In-App Face Lightbox Modal (Fixed Embed & Fallback) -->
+    <div id="photo-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
+        <div class="bg-white p-5 rounded-2xl max-w-sm w-full border border-slate-100 shadow-2xl relative">
+            <button id="close-photo-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+            <h3 class="text-sm font-bold text-slate-900 mb-1" id="photo-modal-name">Verification Snapshot</h3>
+            <p class="text-[11px] text-slate-400 mb-3" id="photo-modal-time">-</p>
+            
+            <div class="aspect-square bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center border border-slate-200 relative">
+                <div id="photo-loading-spinner" class="loader-ring absolute"></div>
+                <img id="photo-modal-img" src="" alt="Face punch" class="w-full h-full object-cover relative z-10 hidden" onload="document.getElementById('photo-loading-spinner').classList.add('hidden'); this.classList.remove('hidden');" onerror="handleImageError(this)">
+                <div id="photo-error-msg" class="hidden text-center p-4 text-xs text-rose-500 font-semibold z-20">
+                    Preview unavailable.<br>Click below to inspect in Drive.
+                </div>
+            </div>
+
+            <div class="mt-4 flex gap-2">
+                <a id="photo-drive-link" href="#" target="_blank" class="w-full text-center text-xs font-bold py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                    Open Original in Drive ↗
+                </a>
+            </div>
         </div>
+    </div>
+
+    
+    <!-- Fullscreen Loader -->
+    <div id="loading-overlay" class="fixed inset-0 bg-white/75 backdrop-blur-sm flex items-center justify-center z-[300] hidden">
+        <div class="loader-ring"></div>
     </div>
 
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         // --- SECURE CONFIGURATION ---
-        const GAS_URL = 'https://script.google.com/macros/s/AKfycbyVKC0fa9w5eYt1ok3HD1pSu1tgUDz8tqtiD1sfZN6S68Y83DIPRF2x6aW0_gmbIq_Q/exec';
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbyzydt7qWhPgJ1sj30INSChcV4dhqxGOxjmOwm5jR7BAa25BsSQimG8GoRHMgXzIAx7/exec';
+        
+        // Agar aapke pass direct Google Sheet URL hai toh yaha paste karein:
+        const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1OQj1aGrXQpdww77_XgFm3Ad_rJd-W2ltRWsc2ZJCrzE/edit?'; 
 
         let allData = { attendance: [], leave: [], employees: [], role: '', unit: '' };
         let currentUser = { email: '', password: '' };
+        let currentFilteredAttendance = [];
 
-        // --- ELEMENTS ---
-        const elements = {
+        // --- CENTRAL AUDIT LOGGER ---
+            async function logToSheet(actionName, details) {
+                try {
+                const payload = {
+            action: 'logAudit',
+            adminEmail: currentUser.email || 'Anonymous',
+            event: actionName,
+            details: typeof details === 'object' ? JSON.stringify(details) : details,
+            timestamp: new Date().toISOString()
+        };
+        await fetch(GAS_URL, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+    } catch (e) {
+        console.warn('Logging failed silently:', e);
+    }
+}
+
+        const el = {
             loginModal: document.getElementById('login-modal'),
             mainDashboard: document.getElementById('main-dashboard'),
             loginEmail: document.getElementById('login-email'),
@@ -138,287 +244,540 @@
             loginBtn: document.getElementById('login-submit-btn'),
             loginError: document.getElementById('login-error'),
             logoutBtn: document.getElementById('logout-btn'),
+            refreshBtn: document.getElementById('refresh-data-btn'),
             loadingOverlay: document.getElementById('loading-overlay'),
             totalEmployees: document.getElementById('total-employees'),
             presentToday: document.getElementById('present-today'),
             onLeaveToday: document.getElementById('on-leave-today'),
+            absentToday: document.getElementById('absent-today'),
+            turnoutRate: document.getElementById('turnout-rate'),
             roleBadge: document.getElementById('user-role-badge'),
+            pendingCountBadge: document.getElementById('pending-count-badge'),
             pendingLeaveContainer: document.getElementById('pending-leave-table-container'),
             attendanceContainer: document.getElementById('attendance-table-container'),
             nameFilter: document.getElementById('name-filter'),
             dateFilter: document.getElementById('date-filter'),
+            monthFilter: document.getElementById('month-filter'),
             departmentFilter: document.getElementById('department-filter'),
+            clearFiltersBtn: document.getElementById('clear-filters-btn'),
             togglePassword: document.getElementById('toggle-password'),
-            applyFilterBtn: document.getElementById('apply-filter-btn') // <-- Ye add karein
-        
+            exportCsvBtn: document.getElementById('export-csv-btn'),
+            photoModal: document.getElementById('photo-modal'),
+            photoModalImg: document.getElementById('photo-modal-img'),
+            photoModalName: document.getElementById('photo-modal-name'),
+            photoModalTime: document.getElementById('photo-modal-time'),
+            photoDriveLink: document.getElementById('photo-drive-link'),
+            closePhotoModal: document.getElementById('close-photo-modal'),
+            openSheetBtn: document.getElementById('open-sheet-btn'),
+            };
+
+        // --- UNIVERSAL DATE PARSER (Fixes DD/MM/YYYY vs MM/DD/YYYY Bug) ---
+        function parseCustomDate(val) {
+            if (!val) return null;
+            if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+            if (typeof val === 'number') return new Date(val);
+
+            const str = String(val).trim();
+            // Match DD/MM/YYYY or DD-MM-YYYY
+            const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (dmyMatch) {
+                const day = parseInt(dmyMatch[1], 10);
+                const month = parseInt(dmyMatch[2], 10) - 1;
+                const year = parseInt(dmyMatch[3], 10);
+                
+                const timeMatch = str.match(/(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+                if (timeMatch) {
+                    let h = parseInt(timeMatch[1], 10);
+                    const m = parseInt(timeMatch[2], 10);
+                    const s = timeMatch[3] ? parseInt(timeMatch[3], 10) : 0;
+                    if (str.toLowerCase().includes('pm') && h < 12) h += 12;
+                    if (str.toLowerCase().includes('am') && h === 12) h = 0;
+                    return new Date(year, month, day, h, m, s);
+                }
+                return new Date(year, month, day);
+            }
+
+            const standardDate = new Date(str);
+            return isNaN(standardDate.getTime()) ? null : standardDate;
+        }
+
+        // --- GOOGLE DRIVE IMAGE URL RESOLVER ---
+        function getDirectImageUrl(url) {
+            if (!url) return '';
+            if (url.startsWith('data:image')) return url; // Base64 direct
+
+            // Drive File ID Matcher
+            const idMatch = url.match(/(?:\/d\/|id=|open\?id=)([a-zA-Z0-9_-]{25,})/);
+            if (idMatch && idMatch[1]) {
+                // Return high-res direct thumbnail link (Bypasses Google CORS & Frame restrictions)
+                return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w800`;
+            }
+            return url;
+        }
+
+        window.handleImageError = function(img) {
+            document.getElementById('photo-loading-spinner').classList.add('hidden');
+            img.classList.add('hidden');
+            document.getElementById('photo-error-msg').classList.remove('hidden');
         };
 
-        // --- SHOW PASSWORD LOGIC ---
-        elements.togglePassword.addEventListener('click', () => {
-            const type = elements.loginPass.getAttribute('type') === 'password' ? 'text' : 'password';
-            elements.loginPass.setAttribute('type', type);
-            elements.togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+        el.togglePassword.addEventListener('click', () => {
+            const isPassword = el.loginPass.getAttribute('type') === 'password';
+            el.loginPass.setAttribute('type', isPassword ? 'text' : 'password');
+            el.togglePassword.textContent = isPassword ? 'HIDE' : 'SHOW';
         });
 
         function showLoader(show) {
-            if (show) elements.loadingOverlay.classList.remove('hidden');
-            else elements.loadingOverlay.classList.add('hidden');
+            el.loadingOverlay.classList.toggle('hidden', !show);
         }
 
         // --- AUTHENTICATION ---
-        elements.loginBtn.addEventListener('click', async () => {
-            const email = elements.loginEmail.value.trim();
-            const pass = elements.loginPass.value.trim();
+        el.loginBtn.addEventListener('click', async () => {
+            const email = el.loginEmail.value.trim();
+            const pass = el.loginPass.value.trim();
             if (!email || !pass) return;
 
-            elements.loginBtn.innerHTML = '<div class="loader" style="width: 20px; height: 20px; border-width: 2px;"></div>';
-            elements.loginBtn.disabled = true;
-            elements.loginError.classList.add('hidden');
+            el.loginBtn.innerHTML = '<div class="loader-ring mx-auto" style="width: 18px; height: 18px; border-width: 2px;"></div>';
+            el.loginBtn.disabled = true;
+            el.loginError.classList.add('hidden');
 
             currentUser = { email, password: pass };
             
             try {
                 await fetchData(); 
-                elements.loginModal.classList.add('hidden');
-                elements.mainDashboard.classList.remove('hidden');
+                el.loginModal.classList.add('hidden');
+                el.mainDashboard.classList.remove('hidden');
+                logToSheet('ADMIN_LOGIN', `Logged in as ${allData.role}`);
                 sessionStorage.setItem('attendify_admin_email', currentUser.email);
                 sessionStorage.setItem('attendify_admin_pass', currentUser.password);
                 
-                // Set the specific role UI
-                if(allData.role === 'SuperAdmin') {
-                    elements.roleBadge.innerHTML = `🟢 SUPER ADMIN (Access: All Units)`;
-                    elements.roleBadge.className = "text-xs md:text-sm font-bold text-green-700 bg-green-100 inline-block px-3 py-1 rounded-full mt-2";
+                if (allData.role === 'SuperAdmin') {
+                    el.roleBadge.textContent = 'SUPER ADMIN (All Units)';
+                    el.roleBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border-emerald-200';
                 } else {
-                    elements.roleBadge.innerHTML = `🔵 UNIT MANAGER (Access: Unit ${allData.unit})`;
-                    elements.roleBadge.className = "text-xs md:text-sm font-bold text-blue-700 bg-blue-100 inline-block px-3 py-1 rounded-full mt-2";
+                    el.roleBadge.textContent = `UNIT MANAGER (${allData.unit || 'Assigned'})`;
+                    el.roleBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border-blue-200';
                 }
-
             } catch (error) {
-                elements.loginError.textContent = error.message || "Invalid Credentials.";
-                elements.loginError.classList.remove('hidden');
+                el.loginError.textContent = error.message || 'Invalid Credentials.';
+                el.loginError.classList.remove('hidden');
             } finally {
-                elements.loginBtn.innerHTML = 'Login';
-                elements.loginBtn.disabled = false;
+                el.loginBtn.innerHTML = 'Sign In';
+                el.loginBtn.disabled = false;
             }
         });
 
-        elements.logoutBtn.addEventListener('click', () => {
+        el.logoutBtn.addEventListener('click', () => {
+            logToSheet('ADMIN_LOGOUT', 'Admin logged out');
             sessionStorage.removeItem('attendify_admin_email');
             sessionStorage.removeItem('attendify_admin_pass');
             currentUser = { email: '', password: '' };
-            elements.loginEmail.value = '';
-            elements.loginPass.value = '';
-            elements.mainDashboard.classList.add('hidden');
-            elements.loginModal.classList.remove('hidden');
+            el.mainDashboard.classList.add('hidden');
+            el.loginModal.classList.remove('hidden');
         });
 
-        // --- DATA FETCHING ---
-        async function fetchData() {
-            showLoader(true);
-            try {
-                const response = await fetch(`${GAS_URL}?action=getDashboardData&email=${encodeURIComponent(currentUser.email)}&password=${encodeURIComponent(currentUser.password)}`);
-                const result = await response.json();
-                
-                if (result.status === 'success') {
-                    allData = result.data;
-                    renderMetrics();
-                    renderPendingLeave();
-                    renderAttendanceTable();
-                    renderAttendanceTable();
-                    // FIX: Changed dayFilter to departmentFilter since dayFilter was removed
-                    if (elements.departmentFilter.options.length <= 1) initializeFilters();
-                } else {
-                    throw new Error(result.message);
-                }
-            } catch (error) {
-                console.error('Fetch error:', error);
-                throw error;
-            } finally {
-                showLoader(false);
-            }
-        }
+                // Purani 3 lines ki jagah ye likhein:
+                    el.refreshBtn.addEventListener('click', () => {
+                        logToSheet('SYNC_DATA', 'Dashboard data manually refreshed');
+                        fetchData();
+                    });
 
-        async function updateLeaveStatus(leaveId, newStatus) {
-            if (!confirm(`Are you sure you want to ${newStatus.toLowerCase()} this request?`)) return;
+                    el.openSheetBtn.addEventListener('click', () => {
+                        logToSheet('OPEN_SHEET', 'Opened raw Google Sheet database');
+                        window.open(GOOGLE_SHEET_URL, '_blank');
+                    });
+
+        
+        // --- FETCH DATA ---
+            async function fetchData() {
+                 // Sync se pehle current filters save karein
+                  const savedName = el.nameFilter.value;
+                const savedDept = el.departmentFilter.value;
+    const savedMonth = el.monthFilter.value;
+    const savedDate = el.dateFilter.value;
+
+    showLoader(true);
+    try {
+        const response = await fetch(`${GAS_URL}?action=getDashboardData&email=${encodeURIComponent(currentUser.email)}&password=${encodeURIComponent(currentUser.password)}`);
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            allData = result.data;
+            renderMetrics();
+            renderPendingLeave();
+            initializeFilters();
+
+            // Purane selected filters wapas restore karein
+            el.nameFilter.value = savedName;
             
-            try {
-                showLoader(true);
-                const payload = { action: 'updateLeaveStatus', email: currentUser.email, password: currentUser.password, leaveId, newStatus };
-                const response = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload), redirect: 'follow' });
-                const result = await response.json();
-                
-                if (result.status !== 'success') throw new Error(result.message);
-                await fetchData(); 
-            } catch (error) {
-                alert('Failed to update leave status: ' + error.message);
-            } finally {
-                showLoader(false);
-            }
+            el.departmentFilter.value = savedDept;
+            if (el.departmentFilter.selectedIndex === -1) el.departmentFilter.value = '';
+
+            el.monthFilter.value = savedMonth || 'ALL';
+            if (el.monthFilter.selectedIndex === -1) el.monthFilter.value = 'ALL';
+
+            el.dateFilter.value = savedDate;
+
+            renderAttendanceTable();
+        } else {
+            throw new Error(result.message);
         }
+    } catch (error) {
+        console.error('Fetch error:', error);
+        throw error;
+    } finally {
+        showLoader(false);
+    }
+}
 
-        // --- RENDERING ---
+        // --- RENDER METRICS ---
         function renderMetrics() {
-            const todayStr = new Date().toLocaleDateString('en-IN');
+            const today = new Date();
+            const todayDay = today.getDate();
+            const todayMonth = today.getMonth();
+            const todayYear = today.getFullYear();
+            
+            const total = allData.employees.length || 0;
+            el.totalEmployees.textContent = total;
 
-            elements.totalEmployees.textContent = allData.employees.length;
-
-            // BUG FIX: Compare actual local dates string instead of raw timestamps
+            // Today's IN Check
             const presentTodayIds = new Set(allData.attendance.filter(att => {
-                const attDateStr = new Date(att.Timestamp).toLocaleDateString('en-IN');
+                const d = parseCustomDate(att.Timestamp);
+                if (!d) return false;
+                const isToday = d.getDate() === todayDay && d.getMonth() === todayMonth && d.getFullYear() === todayYear;
                 const stat = String(att.Status || att['Status (IN/OUT)'] || '').trim().toUpperCase();
-                return attDateStr === todayStr && stat === 'IN';
+                return isToday && stat === 'IN';
             }).map(att => att.EmployeeID || att['Employee ID']));
             
-            elements.presentToday.textContent = presentTodayIds.size;
+            const presentCount = presentTodayIds.size;
+            el.presentToday.textContent = presentCount;
 
-            const today = new Date();
             today.setHours(0, 0, 0, 0);
             const onLeaveTodayIds = new Set(allData.leave
                 .filter(l => {
-                    const startDate = new Date(l.StartDate).setHours(0,0,0,0);
-                    const endDate = new Date(l.EndDate).setHours(0,0,0,0);
-                    return l.Status === 'Approved' && today.getTime() >= startDate && today.getTime() <= endDate;
+                    const start = parseCustomDate(l.StartDate);
+                    const end = parseCustomDate(l.EndDate);
+                    if (!start || !end) return false;
+                    start.setHours(0,0,0,0);
+                    end.setHours(0,0,0,0);
+                    return l.Status === 'Approved' && today.getTime() >= start.getTime() && today.getTime() <= end.getTime();
                 })
                 .map(l => l.EmployeeID)
             );
-            elements.onLeaveToday.textContent = onLeaveTodayIds.size;
+            const leaveCount = onLeaveTodayIds.size;
+            el.onLeaveToday.textContent = leaveCount;
+
+            const absentCount = Math.max(0, total - (presentCount + leaveCount));
+            el.absentToday.textContent = absentCount;
+
+            const turnout = total > 0 ? ((presentCount / total) * 100).toFixed(0) : 0;
+            el.turnoutRate.textContent = `${turnout}% Workforce Present`;
         }
 
-        function renderPendingLeave() {
-            const pending = allData.leave.filter(l => l.Status === 'Pending');
-            if (pending.length === 0) {
-                elements.pendingLeaveContainer.innerHTML = '<div class="p-8 text-center text-gray-500 font-medium bg-gray-50 rounded-lg">No pending leave requests for your unit.</div>';
-                return;
-            }
-            
-            const tableRows = pending.map(req => {
-                const emp = allData.employees.find(e => e.EmployeeID === req.EmployeeID) || {};
-                return `
-                    <tr class="border-b hover:bg-gray-50 transition-colors">
-                        <td class="p-3 md:p-4 font-bold text-gray-800 whitespace-nowrap">${req.EmployeeName} <br><span class="text-xs font-normal text-gray-500">${emp.EmployeeID || 'Unknown ID'}</span></td>
-                        <td class="p-3 md:p-4 text-sm whitespace-nowrap"><span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs font-bold">${req.LeaveType}</span></td>
-                        <td class="p-3 md:p-4 text-sm whitespace-nowrap font-medium text-gray-600">${new Date(req.StartDate).toLocaleDateString()} to ${new Date(req.EndDate).toLocaleDateString()}</td>
-                        <td class="p-3 md:p-4 text-sm text-gray-600 max-w-xs truncate" title="${req.Reason}">${req.Reason}</td>
-                        <td class="p-3 md:p-4 whitespace-nowrap">
-                            <div class="flex gap-2">
-                                <button onclick="updateLeaveStatus('${req.LeaveID}', 'Approved')" class="text-xs bg-green-100 text-green-700 font-bold px-3 py-2 rounded-md hover:bg-green-200 transition-colors shadow-sm">Approve</button>
-                                <button onclick="updateLeaveStatus('${req.LeaveID}', 'Rejected')" class="text-xs bg-red-100 text-red-700 font-bold px-3 py-2 rounded-md hover:bg-red-200 transition-colors shadow-sm">Reject</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+        // --- PENDING LEAVE REQUESTS ---
+                function renderPendingLeave() {
+    const pending = allData.leave.filter(l => String(l.Status || '').trim().toLowerCase() === 'pending');
+    el.pendingCountBadge.textContent = `${pending.length} Pending`;
 
-            elements.pendingLeaveContainer.innerHTML = `
-                <table class="w-full text-sm text-left">
-                    <thead class="text-xs text-gray-500 uppercase bg-gray-100/50">
-                        <tr><th class="p-3 md:p-4">Employee</th><th class="p-3 md:p-4">Type</th><th class="p-3 md:p-4">Dates</th><th class="p-3 md:p-4">Reason</th><th class="p-3 md:p-4">Actions</th></tr>
+    if (pending.length === 0) {
+        el.pendingLeaveContainer.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 font-medium">No pending leave requests.</div>';
+        return;
+    }
+    
+    const rows = pending.map(req => {
+        const leaveId = req.LeaveID || req['Leave ID'] || req.ID || '';
+        const empId = req.EmployeeID || req['Employee ID'] || '';
+        const empName = req.EmployeeName || req['Employee Name'] || req.FullName || 'Unknown';
+        const leaveType = req.LeaveType || req['Leave Type'] || 'Leave';
+        const rawStart = req.StartDate || req['Start Date'];
+        const rawEnd = req.EndDate || req['End Date'];
+
+        const emp = allData.employees.find(e => (e.EmployeeID || e['Employee ID']) === empId) || {};
+        const sDate = parseCustomDate(rawStart);
+        const eDate = parseCustomDate(rawEnd);
+
+        return `
+            <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition text-xs">
+                <td class="p-3.5 whitespace-nowrap">
+                    <div class="font-bold text-slate-800">${empName}</div>
+                    <div class="text-[11px] text-slate-400 font-mono">${empId || emp.EmployeeID || 'N/A'}</div>
+                </td>
+                <td class="p-3.5 whitespace-nowrap"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-bold text-[11px]">${leaveType}</span></td>
+                <td class="p-3.5 whitespace-nowrap text-slate-600 font-medium">
+                    ${sDate ? sDate.toLocaleDateString('en-IN') : rawStart} → ${eDate ? eDate.toLocaleDateString('en-IN') : rawEnd}
+                </td>
+                <td class="p-3.5 text-slate-500 max-w-xs truncate" title="${req.Reason || ''}">${req.Reason || '-'}</td>
+                <td class="p-3.5 whitespace-nowrap">
+                    <div class="flex gap-2">
+                        <button onclick="updateLeaveStatus('${leaveId}', 'Approved')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-sm">Approve</button>
+                        <button onclick="updateLeaveStatus('${leaveId}', 'Rejected')" class="text-xs bg-slate-100 hover:bg-rose-50 text-rose-600 font-bold px-3 py-1.5 rounded-lg transition">Reject</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+            el.pendingLeaveContainer.innerHTML = `
+                <table class="w-full text-left">
+                    <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 border-b border-slate-100">
+                        <tr><th class="p-3">Staff</th><th class="p-3">Type</th><th class="p-3">Period</th><th class="p-3">Reason</th><th class="p-3">Action</th></tr>
                     </thead>
-                    <tbody class="bg-white">${tableRows}</tbody>
+                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
                 </table>
             `;
         }
 
+        // --- ATTENDANCE TELEMETRY LOG (MULTI-MONTH SUPPORT) ---
         function renderAttendanceTable() {
-            const searchTerm = elements.nameFilter.value.toLowerCase();
-            const selectedDate = elements.dateFilter.value; // Format comes out as YYYY-MM-DD
-            const selectedDept = elements.departmentFilter.value;
+            const searchTerm = el.nameFilter.value.toLowerCase().trim();
+            const selectedDate = el.dateFilter.value; // YYYY-MM-DD
+            const selectedMonth = el.monthFilter.value; // "YYYY-MM" or "ALL"
+            const selectedDept = el.departmentFilter.value;
 
-            const filtered = allData.attendance.filter(att => {
-                const date = new Date(att.Timestamp);
-                const nameMatch = (att.FullName || att['Full Name'] || '').toLowerCase();
-                const idMatch = (att.EmployeeID || att['Employee ID'] || '').toLowerCase();
-                
+            currentFilteredAttendance = allData.attendance.filter(att => {
+                const date = parseCustomDate(att.Timestamp);
+                if (!date) return false;
+
+                const name = (att.FullName || att['Full Name'] || '').toLowerCase();
+                const id = (att.EmployeeID || att['Employee ID'] || '').toLowerCase();
                 const emp = allData.employees.find(e => (e.EmployeeID || e['Employee ID']) === (att.EmployeeID || att['Employee ID'])) || {};
-                const empDept = emp.Department || '';
+                const dept = emp.Department || '';
 
-                const matchesSearch = nameMatch.includes(searchTerm) || idMatch.includes(searchTerm);
-                const matchesDept = !selectedDept || empDept === selectedDept;
+                const matchesSearch = !searchTerm || name.includes(searchTerm) || id.includes(searchTerm);
+                const matchesDept = !selectedDept || dept === selectedDept;
                 
-                // New Date Matching Logic
+                // Month matching
+                const itemYearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                const matchesMonth = selectedMonth === 'ALL' || itemYearMonth === selectedMonth;
+
+                // Specific Date matching
                 let matchesDate = true;
                 if (selectedDate) {
-                    const localMonth = String(date.getMonth() + 1).padStart(2, '0');
-                    const localDay = String(date.getDate()).padStart(2, '0');
-                    const localYMD = `${date.getFullYear()}-${localMonth}-${localDay}`;
+                    const localYMD = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
                     matchesDate = localYMD === selectedDate;
                 }
 
-                return matchesSearch && matchesDept && matchesDate;
+                return matchesSearch && matchesDept && matchesMonth && matchesDate;
             });
 
-            const tableRows = filtered.map(att => {
-                const stat = att.Status || att['Status (IN/OUT)'];
-                const statColor = stat === 'IN' ? 'text-green-700 bg-green-100 border-green-200' : 'text-red-700 bg-red-100 border-red-200';
-                const timeSource = att['Time Source'] || 'Server (Live)';
+            if (currentFilteredAttendance.length === 0) {
+                el.attendanceContainer.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 font-medium">No telemetry records found for applied filters.</div>';
+                return;
+            }
+
+            const rows = currentFilteredAttendance.map((att, idx) => {
+                const date = parseCustomDate(att.Timestamp);
+                const stat = (att.Status || att['Status (IN/OUT)'] || '').toUpperCase();
+                const isIn = stat === 'IN';
+                const photoUrl = att.PhotoURL || att['Photo URL'] || att['Photo Link'] || '';
                 const locationText = att['Address'] || att['Location (Lat, Long)'] || 'Location not recorded';
+                const staffName = att.FullName || att['Full Name'] || 'Unknown';
 
                 return `
-                <tr class="hover:bg-gray-50 border-b transition-colors">
-                    <td class="p-3 md:p-4 whitespace-nowrap">
-                        <div class="text-sm font-bold text-gray-800">${new Date(att.Timestamp).toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'})}</div>
-                        <div class="text-xs text-gray-500">${new Date(att.Timestamp).toLocaleDateString('en-IN')}</div>
+                <tr class="hover:bg-slate-50/60 border-b border-slate-100 transition text-xs">
+                    <td class="p-3.5 whitespace-nowrap">
+                        <div class="font-bold text-slate-800">${date ? date.toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit', hour12: true}) : '-'}</div>
+                        <div class="text-[11px] text-slate-400 font-medium">${date ? date.toLocaleDateString('en-IN') : att.Timestamp}</div>
                     </td>
-                    <td class="p-3 md:p-4 whitespace-nowrap">
-                        <div class="text-sm font-bold text-indigo-700">${att.EmployeeID || att['Employee ID']}</div>
-                        <div class="text-sm font-medium text-gray-700">${att.FullName || att['Full Name']}</div>
+                    <td class="p-3.5 whitespace-nowrap">
+                        <div class="font-mono font-bold text-indigo-600 text-[11px]">${att.EmployeeID || att['Employee ID']}</div>
+                        <div class="font-semibold text-slate-800">${staffName}</div>
                     </td>
-                    <td class="p-3 md:p-4 whitespace-nowrap">
-                        <span class="px-3 py-1 rounded-md text-xs font-bold border ${statColor}">${stat}</span>
+                    <td class="p-3.5 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold ${isIn ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-rose-700 bg-rose-50 border border-rose-200'}">${stat}</span>
                     </td>
-                    <td class="p-3 md:p-4 whitespace-nowrap">
-                        <a href="${att.PhotoURL || att['Photo URL'] || att['Photo Link']}" target="_blank" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1.5 rounded hover:bg-indigo-100 transition-colors inline-flex items-center gap-1">📸 Photo</a>
+                    <td class="p-3.5 whitespace-nowrap">
+                        ${photoUrl ? `
+                            <button data-record-idx="${idx}" class="inspect-photo-btn text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">
+                                📸 Inspect
+                            </button>
+                        ` : '<span class="text-slate-300 text-[11px]">No Snap</span>'}
                     </td>
-                    <td class="p-3 md:p-4 text-xs text-gray-600 max-w-xs truncate" title="${locationText}">${locationText}</td>
-                    <td class="p-3 md:p-4 whitespace-nowrap text-xs text-gray-500 font-medium">${timeSource}</td>
+                    <td class="p-3.5 text-[11px] text-slate-600 max-w-xs truncate font-medium" title="${locationText}">${locationText}</td>
+                    <td class="p-3.5 whitespace-nowrap text-[11px] text-slate-400">${att['Time Source'] || 'GAS-Sync'}</td>
                 </tr>
             `}).join('');
 
-            elements.attendanceContainer.innerHTML = `
-                <table class="w-full text-sm text-left">
-                    <thead class="text-xs text-gray-500 uppercase table-header bg-gray-100/50 shadow-sm">
-                        <tr><th class="p-3 md:p-4">Time & Date</th><th class="p-3 md:p-4">Employee</th><th class="p-3 md:p-4">Action</th><th class="p-3 md:p-4">Verification</th><th class="p-3">Location</th><th class="p-3 md:p-4">Source</th></tr>
+            el.attendanceContainer.innerHTML = `
+                <table class="w-full text-left">
+                    <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 sticky top-0 border-b border-slate-200 z-10">
+                        <tr><th class="p-3">Punch Time</th><th class="p-3">Staff Details</th><th class="p-3">Action</th><th class="p-3">Face Lightbox</th><th class="p-3">Location Geo</th><th class="p-3">Source</th></tr>
                     </thead>
-                    <tbody class="bg-white">${tableRows || '<tr><td colspan="6" class="p-8 text-center text-gray-500 font-medium">No records found matching your filters.</td></tr>'}</tbody>
+                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
                 </table>
             `;
+
+            // Attach Lightbox Listeners cleanly
+            document.querySelectorAll('.inspect-photo-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const recordIdx = parseInt(e.currentTarget.getAttribute('data-record-idx'), 10);
+                    const record = currentFilteredAttendance[recordIdx];
+                    if (record) openLightbox(record);
+                });
+            });
         }
 
-        function initializeFilters() {
-            const depts = [...new Set(allData.employees.map(e => e.Department).filter(d => d))].sort();
-            elements.departmentFilter.innerHTML = '<option value="">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+        // --- LIGHTBOX CONTROLLER ---
+        function openLightbox(record) {
+            const rawUrl = record.PhotoURL || record['Photo URL'] || record['Photo Link'] || '';
+            const directUrl = getDirectImageUrl(rawUrl);
+            const d = parseCustomDate(record.Timestamp);
+
+            el.photoModalName.textContent = record.FullName || record['Full Name'] || 'Verification Photo';
+            el.photoModalTime.textContent = d ? `${d.toLocaleDateString('en-IN')} at ${d.toLocaleTimeString('en-IN')}` : '';
+            el.photoDriveLink.href = rawUrl || '#';
+
+            // Reset States
+            document.getElementById('photo-loading-spinner').classList.remove('hidden');
+            document.getElementById('photo-error-msg').classList.add('hidden');
+            el.photoModalImg.classList.add('hidden');
+
+            if (!directUrl) {
+                 handleImageError(el.photoModalImg);
+                 el.photoModal.classList.remove('hidden');
+                 return;
+            }
             
-            // Set today's date as default in the calendar picker
-            const today = new Date();
-            const localYMD = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-            elements.dateFilter.value = localYMD;
+            el.photoModalImg.src = directUrl;
+            el.photoModal.classList.remove('hidden');
         }
 
-        elements.applyFilterBtn.addEventListener('click', () => {
-            elements.applyFilterBtn.innerHTML = '<div class="loader inline-block border-white border-2 w-4 h-4"></div>';
-            setTimeout(() => {
-                renderAttendanceTable();
-                elements.applyFilterBtn.innerHTML = 'Apply Filter';
-            }, 300);
+        el.closePhotoModal.addEventListener('click', () => {
+            el.photoModal.classList.add('hidden');
+            el.photoModalImg.src = '';
         });
 
-        elements.nameFilter.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') elements.applyFilterBtn.click();
+        // --- FILTER INITIALIZATION (MONTHS & DEPTS) ---
+        function initializeFilters() {
+            // Departments
+            const depts = [...new Set(allData.employees.map(e => e.Department).filter(Boolean))].sort();
+            el.departmentFilter.innerHTML = '<option value="">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+
+            // Extract All Unique Months from Attendance History
+            const monthSet = new Set();
+            allData.attendance.forEach(att => {
+                const d = parseCustomDate(att.Timestamp);
+                if (d) {
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    monthSet.add(key);
+                }
+            });
+
+            const sortedMonths = Array.from(monthSet).sort().reverse();
+            let monthOptions = '<option value="ALL">All Available Months</option>';
+            
+            sortedMonths.forEach(mKey => {
+                const [y, m] = mKey.split('-');
+                const monthName = new Date(parseInt(y), parseInt(m) - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+                monthOptions += `<option value="${mKey}">${monthName}</option>`;
+            });
+
+            el.monthFilter.innerHTML = monthOptions;
+            el.monthFilter.value = 'ALL'; // Show entire history by default
+            el.dateFilter.value = '';     // Don't limit to single day
+        }
+
+        // Live Dynamic Filtering
+        let debounceTimer;
+        [el.nameFilter, el.departmentFilter, el.monthFilter, el.dateFilter].forEach(input => {
+            input.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(renderAttendanceTable, 150);
+            });
         });
 
-        window.updateLeaveStatus = updateLeaveStatus;
+        // Reset Filters Button
+        el.clearFiltersBtn.addEventListener('click', () => {
+            el.nameFilter.value = '';
+            el.departmentFilter.value = '';
+            el.monthFilter.value = 'ALL';
+            el.dateFilter.value = '';
+            renderAttendanceTable();
+        });
+
+
+        // --- CSV EXPORT ENGINE ---
+        el.exportCsvBtn.addEventListener('click', () => {
+            if (!currentFilteredAttendance.length) return alert('No attendance records to export.');
+
+            const headers = ['Timestamp', 'Date', 'Time', 'EmployeeID', 'Staff Name', 'Action (IN/OUT)', 'Location', 'Auth Source'];
+            const rows = currentFilteredAttendance.map(att => {
+                const d = parseCustomDate(att.Timestamp);
+                return [
+                    `"${att.Timestamp || ''}"`,
+                    `"${d ? d.toLocaleDateString('en-IN') : ''}"`,
+                    `"${d ? d.toLocaleTimeString('en-IN') : ''}"`,
+                    `"${att.EmployeeID || att['Employee ID'] || ''}"`,
+                    `"${att.FullName || att['Full Name'] || ''}"`,
+                    `"${att.Status || att['Status (IN/OUT)'] || ''}"`,
+                    `"${(att.Address || att['Location (Lat, Long)'] || '').replace(/"/g, '""')}"`,
+                    `"${att['Time Source'] || ''}"`
+                ].join(',');
+            });
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `attendify_records_${el.monthFilter.value}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            logToSheet('EXPORT_CSV', `Exported ${currentFilteredAttendance.length} records (${el.monthFilter.value})`);
+        });
+
+        // Is updated function ko script me add karein:
+        window.updateLeaveStatus = async function(leaveId, newStatus) {
+            if (!leaveId || leaveId === 'undefined') {
+             alert('Error: Leave ID missing from Sheet!');
+            return;
+            }
+            if (!confirm(`Are you sure you want to mark this request as ${newStatus}?`)) return;
+
+            showLoader(true);
+            try {
+             const payload = {
+                 action: 'updateLeaveStatus',
+                  email: currentUser.email,
+                   password: currentUser.password,
+                     leaveId: String(leaveId),
+                      newStatus: newStatus
+                };
+        
+             const res = await fetch(GAS_URL, { 
+                 method: 'POST', 
+                  body: JSON.stringify(payload),
+                   headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                  });
+             const result = await res.json();
+        
+             if (result.status === 'success') {
+              // Google Sheet Logs me entry
+               logToSheet('LEAVE_ACTION', `Leave ID: ${leaveId} marked as ${newStatus}`);
+             await fetchData();
+                  } else {
+                    throw new Error(result.message);
+                     }
+                 } catch (err) {
+                      alert('Action failed: ' + err.message);
+                 } finally {
+                        showLoader(false);
+                      }
+                    };
+
+        // Session Auto Login
         const savedEmail = sessionStorage.getItem('attendify_admin_email');
         const savedPass = sessionStorage.getItem('attendify_admin_pass');
         if (savedEmail && savedPass) {
-            elements.loginEmail.value = savedEmail;
-            elements.loginPass.value = savedPass;
-            elements.loginBtn.click();
+            el.loginEmail.value = savedEmail;
+            el.loginPass.value = savedPass;
+            el.loginBtn.click();
         }
     });
-    // --- PWA SERVICE WORKER ---
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('serviceworker.js');
-        }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('serviceworker.js');
+    }
     </script>
 </body>
 </html>
