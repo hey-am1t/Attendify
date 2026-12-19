@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendify Employee Console</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+    .loader-ring { border: 3px solid #e2e8f0; border-top-color: #4f46e5; border-radius: 50%; width: 22px; height: 22px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="p-3 md:p-6 lg:p-8 text-slate-800 antialiased">
+
+  <!-- Login / Add Account Modal -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-100 p-6 md:p-8">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <img src="https://raw.githubusercontent.com/hey-am1t/Attendify/refs/heads/main/icons/icon-192x192.png" alt="Attendify" class="w-10 h-10 rounded-xl border border-slate-200 p-1 object-contain bg-white" />
+          <div>
+            <h2 id="auth-title" class="text-lg font-extrabold text-slate-900">Employee Sign In</h2>
+            <p class="text-xs text-slate-500">Use EmployeeID &amp; sheet Password</p>
+          </div>
+        </div>
+        <button id="close-auth-modal" class="hidden text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Employee ID</label>
+          <input id="auth-emp-id" type="text" placeholder="e.g. EMPL348 or SF307" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <input id="auth-password" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <button id="toggle-auth-pass" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-slate-700">SHOW</button>
+          </div>
+        </div>
+        <button id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center">
+          Continue
+        </button>
+        <p id="auth-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-xl p-2.5 font-semibold text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Portal -->
+  <div id="portal-shell" class="hidden max-w-6xl mx-auto space-y-5">
+
+    <!-- Header & Multi-Account Switcher -->
+    <header class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 id="emp-name" class="text-xl md:text-2xl font-extrabold text-slate-900">-</h1>
+          <span id="emp-meta" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">-</span>
+        </div>
+        <p id="emp-sync-text" class="text-xs text-slate-500 mt-1">View-only portal • Syncing...</p>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="account-switcher" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        <button id="add-account-btn" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">+ Add Account</button>
+        <button id="remove-account-btn" class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">Remove</button>
+        <button id="sync-btn" class="text-xs font-bold px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">🔄 Sync</button>
+        <button id="signout-all-btn" class="text-xs font-bold px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-100 transition">Exit</button>
+      </div>
+    </header>
+
+    <!-- Hero Status & Attendify App Shortcut -->
+    <section class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider font-bold text-indigo-100">Today's Live Status</p>
+        <p id="today-status-text" class="text-lg md:text-xl font-extrabold mt-0.5">Checking...</p>
+        <p id="today-sub-text" class="text-xs text-indigo-100 mt-0.5">-</p>
+      </div>
+      <a href="https://hey-am1t.github.io/Attendify/index.html" target="_blank" rel="noopener"
+         class="inline-flex items-center justify-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-xs md:text-sm px-4 py-3 rounded-xl shadow transition shrink-0">
+        📱 <span>Attendify App (Punch / Leave) ↗</span>
+      </a>
+    </section>
+
+    <!-- Attendance Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">This Month Present</p>
+        <p id="stat-month-present" class="text-3xl font-black text-emerald-600 mt-1.5">0</p>
+        <p id="stat-month-label" class="text-xs text-slate-400 mt-0.5">Days with IN punch</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">This Week Present</p>
+        <p id="stat-week-present" class="text-3xl font-black text-indigo-600 mt-1.5">0</p>
+        <p class="text-xs text-slate-400 mt-0.5">Mon–Sun IN punches</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Unmarked Days (Month)</p>
+        <p id="stat-month-unmarked" class="text-3xl font-black text-rose-600 mt-1.5">0</p>
+        <p class="text-xs text-slate-400 mt-0.5">Excl. approved leave &amp; holidays</p>
+      </div>
+    </section>
+
+    <!-- Leave Balance Cards (Read-Only from Leave_Master) -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Leave Balance</h2>
+          <p class="text-xs text-slate-500">Apply new leave inside Attendify App; balances sync from Attendify App</p>
+        </div>
+        <a href="https://hey-am1t.github.io/Attendify/index.html" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-600 hover:underline">
+          Apply in Attendify App ↗
+        </a>
+      </div>
+      <div id="leave-balance-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button data-tab="attendance" class="tab-btn text-xs font-bold px-4 py-2.5 rounded-xl bg-indigo-600 text-white shadow-sm">Attendance Log</button>
+      <button data-tab="leaves" class="tab-btn text-xs font-bold px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200">Leave History</button>
+      <button data-tab="holidays" class="tab-btn text-xs font-bold px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200">Upcoming Holidays</button>
+    </div>
+
+    <!-- Tab: Attendance -->
+    <section id="tab-attendance" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="month-selector" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none"></select>
+          <button id="view-mode-btn" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-3 py-2">Calendar View</button>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500 flex-wrap">
+          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500"></i>Present</span>
+          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-400"></i>Leave</span>
+          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-purple-500"></i>Holiday</span>
+          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-500"></i>Absent</span>
+        </div>
+      </div>
+
+      <div id="calendar-view" class="hidden grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+      <div id="daywise-view" class="overflow-x-auto border border-slate-100 rounded-xl"></div>
+    </section>
+
+    <!-- Tab: Leave History -->
+    <section id="tab-leaves" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+      <div id="leave-history-container" class="overflow-x-auto border border-slate-100 rounded-xl"></div>
+    </section>
+
+    <!-- Tab: Holidays -->
+    <section id="tab-holidays" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Holidays Schedule</h3>
+        <div class="flex items-center gap-2">
+          <button id="hol-mine-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white">My Holidays</button>
+          <button id="hol-all-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">All Holidays</button>
+        </div>
+      </div>
+      <div id="holidays-container" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 py-2">
+      © 2026 Attendify • Amit Rao
+    </footer>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="hidden fixed inset-0 bg-white/70 backdrop-blur-sm z-40 flex items-center justify-center">
+    <div class="loader-ring"></div>
+  </div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyzydt7qWhPgJ1sj30INSChcV4dhqxGOxjmOwm5jR7BAa25BsSQimG8GoRHMgXzIAx7/exec';
+    const STORAGE_KEY = 'attendify_emp_accounts_v1';
+    const ACTIVE_KEY = 'attendify_emp_active_v1';
+
+    let state = {
+      data: null,
+      selectedMonth: '',
+      calendarMode: false,
+      holidayScope: 'mine'
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function parseDateSafe(v) {
+      if (!v) return null;
+      if (v instanceof Date) return isNaN(v) ? null : v;
+      const s = String(v).trim();
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(.*))?$/);
+      if (dmy) {
+        const dt = new Date(`${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')} ${dmy[4] || '00:00:00'}`);
+        return isNaN(dt) ? null : dt;
+      }
+      const dt = new Date(s);
+      return isNaN(dt) ? null : dt;
+    }
+
+    function toYMD(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    }
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveAccounts(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function showLoader(on) { $('loading-overlay').classList.toggle('hidden', !on); }
+
+    async function authenticateAndLoad(employeeId, password, isAdding = false) {
+      showLoader(true);
+      $('auth-error').classList.add('hidden');
+      try {
+        const url = `${GAS_URL}?action=getEmployeeConsoleData&employeeId=${encodeURIComponent(employeeId)}&password=${encodeURIComponent(password)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'Login failed');
+
+        const canonId = String(json.data.employee?.EmployeeID || employeeId).trim();
+        const fullName = String(json.data.employee?.FullName || canonId).trim();
+
+        const accounts = getAccounts();
+        const idx = accounts.findIndex(a => a.employeeId.toLowerCase() === canonId.toLowerCase());
+        const entry = { employeeId: canonId, fullName, password };
+        if (idx >= 0) accounts[idx] = entry;
+        else accounts.push(entry);
+
+        saveAccounts(accounts);
+        localStorage.setItem(ACTIVE_KEY, canonId);
+
+        state.data = json.data;
+        state.selectedMonth = '';
+        $('auth-modal').classList.add('hidden');
+        $('portal-shell').classList.remove('hidden');
+
+        renderSwitcher();
+        renderPortal();
+      } catch (err) {
+        $('auth-error').textContent = err.message;
+        $('auth-error').classList.remove('hidden');
+        $('auth-modal').classList.remove('hidden');
+        if (!isAdding) $('portal-shell').classList.add('hidden');
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    function renderSwitcher() {
+      const accounts = getAccounts();
+      const activeId = localStorage.getItem(ACTIVE_KEY) || '';
+      const sel = $('account-switcher');
+      sel.innerHTML = accounts.map(a => `<option value="${a.employeeId}" ${a.employeeId === activeId ? 'selected' : ''}>${a.fullName} (${a.employeeId})</option>`).join('');
+      $('remove-account-btn').classList.toggle('hidden', accounts.length <= 1);
+    }
+
+    function renderPortal() {
+      const { employee, leaveMaster, leaveHistory, attendance, holidays, allHolidays, syncedAt } = state.data;
+      const empId = employee.EmployeeID || '';
+
+      $('emp-name').textContent = employee.FullName || empId;
+      $('emp-meta').textContent = `${empId} • ${employee.AssignedUnitID || '-'} • ${employee.Department || '-'}`;
+      $('emp-sync-text').textContent = `Religion: ${employee.Religion || 'General'} • Last synced: ${syncedAt ? new Date(syncedAt).toLocaleTimeString('en-IN') : 'Now'}`;
+
+      // Group attendance by date
+      const byDay = {};
+      const monthSet = new Set();
+      attendance.forEach(row => {
+        const dt = parseDateSafe(row.Timestamp);
+        if (!dt) return;
+        const ymd = toYMD(dt);
+        const ym = ymd.slice(0, 7);
+        monthSet.add(ym);
+        if (!byDay[ymd]) byDay[ymd] = { inTime: null, outTime: null, address: row.Address || '' };
+        const st = String(row['Status (IN/OUT)'] || row.Status || '').trim().toUpperCase();
+        if (st === 'IN' && (!byDay[ymd].inTime || dt < byDay[ymd].inTime)) byDay[ymd].inTime = dt;
+        if (st === 'OUT' && (!byDay[ymd].outTime || dt > byDay[ymd].outTime)) byDay[ymd].outTime = dt;
+      });
+
+      const today = new Date();
+      const todayYMD = toYMD(today);
+      const todayRec = byDay[todayYMD];
+      if (todayRec?.inTime) {
+        $('today-status-text').textContent = `Checked IN at ${todayRec.inTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
+        $('today-sub-text').textContent = todayRec.outTime
+          ? `Checked OUT at ${todayRec.outTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
+          : 'Shift in progress (OUT not marked yet)';
+      } else {
+        $('today-status-text').textContent = 'Not Punched Today';
+        $('today-sub-text').textContent = 'Tap Attendify App to mark IN attendance';
+      }
+
+      // Month selector (0 API calls on change)
+      const currentYM = todayYMD.slice(0, 7);
+      monthSet.add(currentYM);
+      const months = Array.from(monthSet).sort().reverse();
+      if (!state.selectedMonth) state.selectedMonth = currentYM;
+      $('month-selector').innerHTML = months.map(m => `<option value="${m}" ${m === state.selectedMonth ? 'selected' : ''}>${m}</option>`).join('');
+
+      // Week present (Mon-Sun)
+      const dayOfWeek = (today.getDay() + 6) % 7;
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - dayOfWeek);
+      const mondayYMD = toYMD(monday);
+      const weekPresent = Object.entries(byDay).filter(([ymd, v]) => ymd >= mondayYMD && ymd <= todayYMD && v.inTime).length;
+      $('stat-week-present').textContent = weekPresent;
+
+      // Month stats
+      const selYM = state.selectedMonth;
+      const monthPresent = Object.entries(byDay).filter(([ymd, v]) => ymd.startsWith(selYM) && v.inTime).length;
+      $('stat-month-present').textContent = monthPresent;
+      $('stat-month-label').textContent = `Days with IN punch (${selYM})`;
+
+      // Approved leave days set
+      const approvedLeaveDays = new Set();
+      (leaveHistory || []).forEach(l => {
+        if (String(l.Status || '').trim().toLowerCase() !== 'approved') return;
+        const s = parseDateSafe(l.StartDate);
+        const e = parseDateSafe(l.EndDate);
+        if (!s || !e) return;
+        for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+          approvedLeaveDays.add(toYMD(d));
+        }
+      });
+
+      // Holiday days set (applicable to employee)
+      const holidayDays = new Set();
+      (holidays || []).forEach(h => {
+        const d = parseDateSafe(h.Date);
+        if (d) holidayDays.add(toYMD(d));
+      });
+
+      // Unmarked count up to today (or full month if past month)
+      const [yy, mm] = selYM.split('-').map(Number);
+      const daysInMonth = new Date(yy, mm, 0).getDate();
+      let unmarked = 0;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        if (ymd > todayYMD) break;
+        const dt = new Date(yy, mm - 1, day);
+        if (dt.getDay() === 0) continue; // Sunday
+        if (!byDay[ymd]?.inTime && !approvedLeaveDays.has(ymd) && !holidayDays.has(ymd)) {
+          unmarked++;
+        }
+      }
+      $('stat-month-unmarked').textContent = unmarked;
+
+      renderLeaveBalances(leaveMaster);
+      renderAttendanceViews(selYM, daysInMonth, yy, mm, byDay, approvedLeaveDays, holidayDays);
+      renderLeaveHistory(leaveHistory || []);
+      renderHolidays(state.holidayScope === 'all' ? (allHolidays || []) : (holidays || []));
+    }
+
+    function renderLeaveBalances(lm) {
+      const cards = [
+        { label: 'EL Balance', quota: lm?.EL_Quota ?? '-', used: lm?.EL_Used ?? '-', bal: lm?.EL_Balance ?? '-' },
+        { label: 'CL Balance', quota: lm?.CL_Quota ?? '-', used: lm?.CL_Used ?? '-', bal: lm?.CL_Balance ?? '-' },
+        { label: 'SL Balance', quota: lm?.SL_Quota ?? '-', used: lm?.SL_Used ?? '-', bal: lm?.SL_Balance ?? '-' },
+        { label: 'Unpaid Used', quota: '-', used: lm?.Unpaid_Used ?? '0', bal: lm?.Unpaid_Used ?? '0' }
+      ];
+      $('leave-balance-grid').innerHTML = cards.map(c => `
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
+          <p class="text-[11px] font-bold uppercase text-slate-500">${c.label}</p>
+          <p class="text-2xl font-black text-slate-900 mt-1">${c.bal}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Quota: ${c.quota} • Used: ${c.used}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderAttendanceViews(ym, daysInMonth, yy, mm, byDay, leaveSet, holSet) {
+      // Calendar
+      const firstDow = (new Date(yy, mm - 1, 1).getDay() + 6) % 7;
+      const calCells = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="font-bold text-[11px] text-slate-400 py-1">${d}</div>`);
+      for (let i = 0; i < firstDow; i++) calCells.push('<div></div>');
+      const todayYMD = toYMD(new Date());
+
+      const rows = [];
+      for (let day = daysInMonth; day >= 1; day--) {
+        const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const rec = byDay[ymd];
+        let tag = 'Future', cls = 'bg-slate-50 text-slate-400';
+        if (rec?.inTime) { tag = 'Present'; cls = 'bg-emerald-50 text-emerald-700 border-emerald-200'; }
+        else if (leaveSet.has(ymd)) { tag = 'Leave'; cls = 'bg-amber-50 text-amber-700 border-amber-200'; }
+        else if (holSet.has(ymd)) { tag = 'Holiday'; cls = 'bg-purple-50 text-purple-700 border-purple-200'; }
+        else if (ymd <= todayYMD && new Date(yy, mm - 1, day).getDay() !== 0) { tag = 'Absent'; cls = 'bg-rose-50 text-rose-700 border-rose-200'; }
+
+        const inStr = rec?.inTime ? rec.inTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        const outStr = rec?.outTime ? rec.outTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        let hrs = '-';
+        if (rec?.inTime && rec?.outTime && rec.outTime > rec.inTime) {
+          const diffMin = Math.round((rec.outTime - rec.inTime) / 60000);
+          hrs = `${Math.floor(diffMin/60)}h ${diffMin%60}m`;
+        }
+        rows.push(`
+          <tr class="border-b border-slate-100 text-xs">
+            <td class="p-3 font-bold text-slate-800 whitespace-nowrap">${ymd}</td>
+            <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${cls}">${tag}</span></td>
+            <td class="p-3 font-mono text-slate-700">${inStr}</td>
+            <td class="p-3 font-mono text-slate-700">${outStr}</td>
+            <td class="p-3 font-semibold text-slate-600">${hrs}</td>
+            <td class="p-3 text-slate-500 max-w-xs truncate">${rec?.address || '-'}</td>
+          </tr>
+        `);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const rec = byDay[ymd];
+        let dot = 'bg-slate-100 text-slate-500';
+        if (rec?.inTime) dot = 'bg-emerald-500 text-white';
+        else if (leaveSet.has(ymd)) dot = 'bg-amber-400 text-slate-900';
+        else if (holSet.has(ymd)) dot = 'bg-purple-500 text-white';
+        else if (ymd <= todayYMD && new Date(yy, mm - 1, day).getDay() !== 0) dot = 'bg-rose-500 text-white';
+        calCells.push(`<div class="h-10 rounded-xl flex items-center justify-center font-bold ${dot}">${day}</div>`);
+      }
+
+      $('calendar-view').innerHTML = calCells.join('');
+      $('daywise-view').innerHTML = `
+        <table class="w-full text-left">
+          <thead class="text-[11px] uppercase text-slate-500 bg-slate-50 border-b border-slate-100">
+            <tr><th class="p-3">Date</th><th class="p-3">Status</th><th class="p-3">IN</th><th class="p-3">OUT</th><th class="p-3">Duration</th><th class="p-3">Location</th></tr>
+          </thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function renderLeaveHistory(list) {
+      if (!list.length) {
+        $('leave-history-container').innerHTML = '<div class="p-6 text-center text-xs text-slate-400">No leave records found.</div>';
+        return;
+      }
+      const rows = list.map(l => {
+        const st = String(l.Status || 'Pending');
+        const badge = st === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : st === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-amber-50 text-amber-700 border-amber-200';
+        return `
+          <tr class="border-b border-slate-100 text-xs">
+            <td class="p-3 font-mono text-slate-500">${l.LeaveID || '-'}</td>
+            <td class="p-3 font-bold text-slate-800">${l.LeaveType || '-'}</td>
+            <td class="p-3 text-slate-600">${l.StartDate || '-'} → ${l.EndDate || '-'}</td>
+            <td class="p-3 text-slate-500">${l.Reason || '-'}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${badge}">${st}</span></td>
+          </tr>
+        `;
+      }).join('');
+      $('leave-history-container').innerHTML = `
+        <table class="w-full text-left">
+          <thead class="text-[11px] uppercase text-slate-500 bg-slate-50 border-b border-slate-100">
+            <tr><th class="p-3">ID</th><th class="p-3">Type</th><th class="p-3">Period</th><th class="p-3">Reason</th><th class="p-3">Status</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderHolidays(list) {
+      if (!list.length) {
+        $('holidays-container').innerHTML = '<div class="py-6 text-center text-xs text-slate-400">No holidays listed.</div>';
+        return;
+      }
+      $('holidays-container').innerHTML = list.map(h => `
+        <div class="py-3 flex items-center justify-between gap-3 text-xs">
+          <div>
+            <p class="font-bold text-slate-800">${h.HolidayName || 'Holiday'}</p>
+            <p class="text-slate-500">${h.Date || '-'}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 border border-purple-200 font-bold text-[11px]">${h.Religion || 'General'}</span>
+        </div>
+      `).join('');
+    }
+
+    // Events
+    $('toggle-auth-pass').addEventListener('click', () => {
+      const inp = $('auth-password');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      $('toggle-auth-pass').textContent = isPass ? 'HIDE' : 'SHOW';
+    });
+
+    $('auth-submit-btn').addEventListener('click', () => {
+      const id = $('auth-emp-id').value.trim();
+      const pw = $('auth-password').value.trim();
+      if (!id || !pw) return;
+      authenticateAndLoad(id, pw, !state.data);
+    });
+
+    $('add-account-btn').addEventListener('click', () => {
+      $('auth-title').textContent = 'Add Another Account';
+      $('auth-emp-id').value = '';
+      $('auth-password').value = '';
+      $('close-auth-modal').classList.remove('hidden');
+      $('auth-modal').classList.remove('hidden');
+    });
+
+    $('close-auth-modal').addEventListener('click', () => $('auth-modal').classList.add('hidden'));
+
+    $('account-switcher').addEventListener('change', e => {
+      const acc = getAccounts().find(a => a.employeeId === e.target.value);
+      if (acc) authenticateAndLoad(acc.employeeId, acc.password, true);
+    });
+
+    $('remove-account-btn').addEventListener('click', () => {
+      const activeId = localStorage.getItem(ACTIVE_KEY);
+      const next = getAccounts().filter(a => a.employeeId !== activeId);
+      if (!next.length) return;
+      saveAccounts(next);
+      authenticateAndLoad(next[0].employeeId, next[0].password, true);
+    });
+
+    $('sync-btn').addEventListener('click', () => {
+      const activeId = localStorage.getItem(ACTIVE_KEY);
+      const acc = getAccounts().find(a => a.employeeId === activeId);
+      if (acc) authenticateAndLoad(acc.employeeId, acc.password, true);
+    });
+
+    $('signout-all-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ACTIVE_KEY);
+      state.data = null;
+      $('portal-shell').classList.add('hidden');
+      $('close-auth-modal').classList.add('hidden');
+      $('auth-title').textContent = 'Employee Sign In';
+      $('auth-modal').classList.remove('hidden');
+    });
+
+    $('month-selector').addEventListener('change', e => {
+      state.selectedMonth = e.target.value;
+      renderPortal();
+    });
+
+    $('view-mode-btn').addEventListener('click', () => {
+      state.calendarMode = !state.calendarMode;
+      $('calendar-view').classList.toggle('hidden', !state.calendarMode);
+      $('daywise-view').classList.toggle('hidden', state.calendarMode);
+      $('view-mode-btn').textContent = state.calendarMode ? 'Table View' : 'Calendar View';
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn text-xs font-bold px-4 py-2.5 rounded-xl bg-white text-slate-600 border border-slate-200';
+        });
+        btn.className = 'tab-btn text-xs font-bold px-4 py-2.5 rounded-xl bg-indigo-600 text-white shadow-sm';
+        $('tab-attendance').classList.toggle('hidden', tab !== 'attendance');
+        $('tab-leaves').classList.toggle('hidden', tab !== 'leaves');
+        $('tab-holidays').classList.toggle('hidden', tab !== 'holidays');
+      });
+    });
+
+    $('hol-mine-btn').addEventListener('click', () => {
+      state.holidayScope = 'mine';
+      $('hol-mine-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white';
+      $('hol-all-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      renderHolidays(state.data?.holidays || []);
+    });
+
+    $('hol-all-btn').addEventListener('click', () => {
+      state.holidayScope = 'all';
+      $('hol-all-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white';
+      $('hol-mine-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      renderHolidays(state.data?.allHolidays || []);
+    });
+
+    // Boot from saved active account
+    const savedAccounts = getAccounts();
+    const activeId = localStorage.getItem(ACTIVE_KEY);
+    const activeAcc = savedAccounts.find(a => a.employeeId === activeId) || savedAccounts[0];
+    if (activeAcc) {
+      authenticateAndLoad(activeAcc.employeeId, activeAcc.password, false);
+    }
+  </script>
+</body>
+</html>
