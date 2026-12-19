@@ -93,6 +93,9 @@
                 <button id="open-sheet-btn" class="hidden text-xs font-bold px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl transition inline-flex items-center gap-1.5 border border-amber-200/60">
                📊 <span>Raw Sheet Database</span>
                 </button>
+                <button id="open-holidays-btn" class="text-xs font-bold px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl transition inline-flex items-center gap-1.5 border border-purple-200/70">
+                     🗓️ <span>Holidays List</span>
+                </button>
              </div>
         </header>
 
@@ -144,47 +147,67 @@
 
         <!-- Attendance Logs Table & Universal Timeline Filters -->
         <section class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base md:text-lg font-bold text-slate-900">Attendance Telemetry History</h2>
-                    <p class="text-xs text-slate-500">Access multi-month records with instant verification snapshots</p>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base md:text-lg font-bold text-slate-900">Attendance Telemetry History</h2>
+                        <p class="text-xs text-slate-500">Filter by date range, staff or department to check attendance summary</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="this-month-btn" class="text-xs font-bold px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl transition border border-indigo-100">
+                            📅 This Month
+                        </button>
+                        <button id="clear-filters-btn" class="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
+                            ↺ Reset (Today)
+                        </button>
+                        <button id="export-csv-btn" class="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition shadow-sm flex items-center gap-1.5">
+                            ⬇️ <span>Export CSV</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button id="clear-filters-btn" class="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
-                        ✕ Clear Filters
-                    </button>
-                    <button id="export-csv-btn" class="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition shadow-sm flex items-center gap-1.5">
-                        ⬇️ <span>Export CSV</span>
-                    </button>
+
+                <!-- Filters Bar: Staff, Dept, From Date, To Date -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Search Staff</label>
+                        <input type="text" id="name-filter" placeholder="Name or Employee ID..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Department</label>
+                        <select id="department-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">From Date</label>
+                        <input type="date" id="from-date-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">To Date</label>
+                        <input type="date" id="to-date-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                    </div>
                 </div>
-            </div>
-            
-            <!-- Filters Bar (Month, Specific Date, Name, Dept) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Search Staff</label>
-                    <input type="text" id="name-filter" placeholder="Name or Employee ID..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                <!-- Filtered Range Summary Strip (Present / Leave / Absent / Holiday) -->
+                <div id="range-summary-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs">
+                    <div class="bg-white px-3.5 py-2 rounded-lg border border-emerald-100 flex items-center justify-between">
+                        <span class="font-bold text-emerald-700">Present Days</span>
+                        <span id="range-present-count" class="text-sm font-black text-emerald-600">0</span>
+                    </div>
+                    <div class="bg-white px-3.5 py-2 rounded-lg border border-amber-100 flex items-center justify-between">
+                        <span class="font-bold text-amber-700">Approved Leave</span>
+                        <span id="range-leave-count" class="text-sm font-black text-amber-600">0</span>
+                    </div>
+                    <div class="bg-white px-3.5 py-2 rounded-lg border border-rose-100 flex items-center justify-between">
+                        <span class="font-bold text-rose-700">Absent Days</span>
+                        <span id="range-absent-count" class="text-sm font-black text-rose-600">0</span>
+                    </div>
+                    <div class="bg-white px-3.5 py-2 rounded-lg border border-purple-100 flex items-center justify-between">
+                        <span class="font-bold text-purple-700">Holidays</span>
+                        <span id="range-holiday-count" class="text-sm font-black text-purple-600">0</span>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Department</label>
-                    <select id="department-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <option value="">All Departments</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Select Month</label>
-                    <select id="month-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
-                        <option value="ALL">All Available Months</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Specific Day (Optional)</label>
-                    <input type="date" id="date-filter" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-                </div>
-            </div>
-            
-            <div id="attendance-table-container" class="max-h-[560px] overflow-y-auto overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl relative"></div>
-        </section>
+<div id="attendance-table-container" class="max-h-[560px] overflow-y-auto overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl relative"></div>
+            </section>
 
                 <footer class="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                  <p class="font-medium">© 2027 <span class="font-bold text-slate-700">Attendify</span> • Amit Rao. All rights reserved.</p>
@@ -216,34 +239,57 @@
         </div>
     </div>
 
-        <!-- Absent Employees List Modal -->
-<div id="absent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
-    <div class="bg-white p-5 md:p-6 rounded-2xl max-w-lg w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-                <h3 class="text-base font-extrabold text-slate-900">Absent / Unmarked Staff Today</h3>
-                <p id="absent-modal-subtitle" class="text-xs text-slate-500">Employees with no check-in & no approved leave</p>
-            </div>
-            <button id="close-absent-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
-        </div>
-        <div id="absent-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-3 pr-1"></div>
-    </div>
-</div>
+                        <!-- Absent Employees List Modal -->
+                <div id="absent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl max-w-lg w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900">Absent / Unmarked Staff Today</h3>
+                                <p id="absent-modal-subtitle" class="text-xs text-slate-500">Employees with no check-in & no approved leave</p>
+                            </div>
+                            <button id="close-absent-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+                        </div>
+                        <div id="absent-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-3 pr-1"></div>
+                    </div>
+                </div>
 
 
-<!-- Approved Leave Employees List Modal -->
-<div id="leave-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
-    <div class="bg-white p-5 md:p-6 rounded-2xl max-w-lg w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-                <h3 class="text-base font-extrabold text-slate-900">Staff on Approved Leave Today</h3>
-                <p id="leave-modal-subtitle" class="text-xs text-slate-500">Sanctioned leave records for today</p>
-            </div>
-            <button id="close-leave-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
-        </div>
-        <div id="leave-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-3 pr-1"></div>
-    </div>
-</div>
+                    <!-- Approved Leave Employees List Modal -->
+                    <div id="leave-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
+                        <div class="bg-white p-5 md:p-6 rounded-2xl max-w-lg w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                                <div>
+                                    <h3 class="text-base font-extrabold text-slate-900">Staff on Approved Leave Today</h3>
+                                    <p id="leave-modal-subtitle" class="text-xs text-slate-500">Sanctioned leave records for today</p>
+                                </div>
+                                <button id="close-leave-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+                            </div>
+                            <div id="leave-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-3 pr-1"></div>
+                        </div>
+                    </div>
+
+                <!-- Holidays List Modal (General / Hindu / Muslim) -->
+                <div id="holidays-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[250] p-4 hidden">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl max-w-xl w-full border border-slate-100 shadow-2xl relative flex flex-col max-h-[85vh]">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900">Company & Religious Holidays</h3>
+                                <p class="text-xs text-slate-500">General, Hindu & Muslim festival leave calendar</p>
+                            </div>
+                            <button id="close-holidays-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+                        </div>
+
+                        <!-- Religion / Category Tabs -->
+                        <div class="flex items-center gap-2 pt-3 pb-2 flex-wrap">
+                            <button data-hol-filter="ALL" class="hol-tab-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition">All Holidays</button>
+                            <button data-hol-filter="General" class="hol-tab-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">General / National</button>
+                            <button data-hol-filter="Hindu" class="hol-tab-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 transition">Hindu</button>
+                            <button data-hol-filter="Muslim" class="hol-tab-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">Muslim</button>
+                        </div>
+
+                        <div id="holidays-list-container" class="overflow-y-auto custom-scrollbar divide-y divide-slate-100 my-2 pr-1"></div>
+                    </div>
+                </div>
 
 
     
@@ -260,11 +306,12 @@
         // Agar aapke pass direct Google Sheet URL hai toh yaha paste karein:
         const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1OQj1aGrXQpdww77_XgFm3Ad_rJd-W2ltRWsc2ZJCrzE/edit?'; 
 
-        let allData = { attendance: [], leave: [], employees: [], role: '', unit: '' };
+        let allData = { attendance: [], leave: [], employees: [], holidays: [], role: '', unit: '' };
         let currentUser = { email: '', password: '' };
         let currentFilteredAttendance = [];
         let todaysAbsentEmployees = [];
         let todaysApprovedLeaves = [];
+        
 
         // --- CENTRAL AUDIT LOGGER ---
             async function logToSheet(actionName, details) {
@@ -306,8 +353,6 @@
             pendingLeaveContainer: document.getElementById('pending-leave-table-container'),
             attendanceContainer: document.getElementById('attendance-table-container'),
             nameFilter: document.getElementById('name-filter'),
-            dateFilter: document.getElementById('date-filter'),
-            monthFilter: document.getElementById('month-filter'),
             departmentFilter: document.getElementById('department-filter'),
             clearFiltersBtn: document.getElementById('clear-filters-btn'),
             togglePassword: document.getElementById('toggle-password'),
@@ -329,6 +374,17 @@
             leaveListContainer: document.getElementById('leave-list-container'),
             leaveModalSubtitle: document.getElementById('leave-modal-subtitle'),
             closeLeaveModal: document.getElementById('close-leave-modal'),
+            fromDateFilter: document.getElementById('from-date-filter'),
+            toDateFilter: document.getElementById('to-date-filter'),
+            thisMonthBtn: document.getElementById('this-month-btn'),
+            rangePresentCount: document.getElementById('range-present-count'),
+            rangeLeaveCount: document.getElementById('range-leave-count'),
+            rangeAbsentCount: document.getElementById('range-absent-count'),
+            rangeHolidayCount: document.getElementById('range-holiday-count'),
+            openHolidaysBtn: document.getElementById('open-holidays-btn'),
+            holidaysModal: document.getElementById('holidays-modal'),
+            holidaysListContainer: document.getElementById('holidays-list-container'),
+            closeHolidaysModal: document.getElementById('close-holidays-modal'),
             };
 
         // --- UNIVERSAL DATE PARSER (Fixes DD/MM/YYYY vs MM/DD/YYYY Bug) ---
@@ -467,47 +523,54 @@ if (allData.role === 'SuperAdmin') {
                     });
 
         
-        // --- FETCH DATA ---
-            async function fetchData() {
-                 // Sync se pehle current filters save karein
-                  const savedName = el.nameFilter.value;
-                const savedDept = el.departmentFilter.value;
-    const savedMonth = el.monthFilter.value;
-    const savedDate = el.dateFilter.value;
+                function getTodayYMD() {
+                    const t = new Date();
+                    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+                }
 
-    showLoader(true);
-    try {
-        const response = await fetch(`${GAS_URL}?action=getDashboardData&email=${encodeURIComponent(currentUser.email)}&password=${encodeURIComponent(currentUser.password)}`);
-        const result = await response.json();
-        
-        if (result.status === 'success') {
-            allData = result.data;
-            renderMetrics();
-            renderPendingLeave();
-            initializeFilters();
+                function toLocalYMD(dateObj) {
+                    if (!dateObj) return '';
+                    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+                }
 
-            // Purane selected filters wapas restore karein
-            el.nameFilter.value = savedName;
-            
-            el.departmentFilter.value = savedDept;
-            if (el.departmentFilter.selectedIndex === -1) el.departmentFilter.value = '';
+                // --- FETCH DATA ---
+                async function fetchData() {
+                    const savedName = el.nameFilter.value;
+                    const savedDept = el.departmentFilter.value;
+                    const savedFrom = el.fromDateFilter.value;
+                    const savedTo = el.toDateFilter.value;
 
-            el.monthFilter.value = savedMonth || 'ALL';
-            if (el.monthFilter.selectedIndex === -1) el.monthFilter.value = 'ALL';
+                    showLoader(true);
+                    try {
+                        const response = await fetch(`${GAS_URL}?action=getDashboardData&email=${encodeURIComponent(currentUser.email)}&password=${encodeURIComponent(currentUser.password)}`);
+                        const result = await response.json();
+                        
+                        if (result.status === 'success') {
+                            allData = result.data;
+                            allData.holidays = allData.holidays || [];
+                            renderMetrics();
+                            renderPendingLeave();
+                            initializeFilters();
 
-            el.dateFilter.value = savedDate;
+                            el.nameFilter.value = savedName;
+                            el.departmentFilter.value = savedDept;
+                            if (el.departmentFilter.selectedIndex === -1) el.departmentFilter.value = '';
 
-            renderAttendanceTable();
-        } else {
-            throw new Error(result.message);
-        }
-    } catch (error) {
-        console.error('Fetch error:', error);
-        throw error;
-    } finally {
-        showLoader(false);
-    }
-}
+                            const todayYMD = getTodayYMD();
+                            el.fromDateFilter.value = savedFrom || todayYMD;
+                            el.toDateFilter.value = savedTo || todayYMD;
+
+                            renderAttendanceTable();
+                        } else {
+                            throw new Error(result.message);
+                        }
+                    } catch (error) {
+                        console.error('Fetch error:', error);
+                        throw error;
+                    } finally {
+                        showLoader(false);
+                    }
+                }
 
         // --- RENDER METRICS ---
         function renderMetrics() {
@@ -622,96 +685,116 @@ el.onLeaveToday.textContent = leaveCount;
                 </table>
             `;
         }
+                // --- ATTENDANCE TELEMETRY LOG (FROM - TO RANGE) ---
+                function renderAttendanceTable() {
+                    const searchTerm = el.nameFilter.value.toLowerCase().trim();
+                    const fromYMD = el.fromDateFilter.value;
+                    const toYMD = el.toDateFilter.value;
+                    const selectedDept = el.departmentFilter.value;
 
-        // --- ATTENDANCE TELEMETRY LOG (MULTI-MONTH SUPPORT) ---
-        function renderAttendanceTable() {
-            const searchTerm = el.nameFilter.value.toLowerCase().trim();
-            const selectedDate = el.dateFilter.value; // YYYY-MM-DD
-            const selectedMonth = el.monthFilter.value; // "YYYY-MM" or "ALL"
-            const selectedDept = el.departmentFilter.value;
+                    updateRangeSummary(fromYMD, toYMD, searchTerm, selectedDept);
 
-            currentFilteredAttendance = allData.attendance.filter(att => {
-                const date = parseCustomDate(att.Timestamp);
-                if (!date) return false;
+                    currentFilteredAttendance = allData.attendance.filter(att => {
+                        const date = parseCustomDate(att.Timestamp);
+                        if (!date) return false;
 
-                const name = (att.FullName || att['Full Name'] || '').toLowerCase();
-                const id = (att.EmployeeID || att['Employee ID'] || '').toLowerCase();
-                const emp = allData.employees.find(e => (e.EmployeeID || e['Employee ID']) === (att.EmployeeID || att['Employee ID'])) || {};
-                const dept = emp.Department || '';
+                        const name = (att.FullName || att['Full Name'] || '').toLowerCase();
+                        const id = (att.EmployeeID || att['Employee ID'] || '').toLowerCase();
+                        const emp = allData.employees.find(e => (e.EmployeeID || e['Employee ID']) === (att.EmployeeID || att['Employee ID'])) || {};
+                        const dept = emp.Department || '';
 
-                const matchesSearch = !searchTerm || name.includes(searchTerm) || id.includes(searchTerm);
-                const matchesDept = !selectedDept || dept === selectedDept;
-                
-                // Month matching
-                const itemYearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-                const matchesMonth = selectedMonth === 'ALL' || itemYearMonth === selectedMonth;
+                        const matchesSearch = !searchTerm || name.includes(searchTerm) || id.includes(searchTerm);
+                        const matchesDept = !selectedDept || dept === selectedDept;
 
-                // Specific Date matching
-                let matchesDate = true;
-                if (selectedDate) {
-                    const localYMD = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-                    matchesDate = localYMD === selectedDate;
+                        const localYMD = toLocalYMD(date);
+                        const matchesFrom = !fromYMD || localYMD >= fromYMD;
+                        const matchesTo = !toYMD || localYMD <= toYMD;
+
+                        return matchesSearch && matchesDept && matchesFrom && matchesTo;
+                    });
+
+                    if (currentFilteredAttendance.length === 0) {
+                        el.attendanceContainer.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 font-medium">No attendance punch records found for selected date range.</div>';
+                        return;
+                    }
+
+                    const rows = currentFilteredAttendance.map((att, idx) => {
+                        const date = parseCustomDate(att.Timestamp);
+                        const stat = (att.Status || att['Status (IN/OUT)'] || '').toUpperCase();
+                        const isIn = stat === 'IN';
+                        const photoUrl = att.PhotoURL || att['Photo URL'] || att['Photo Link'] || '';
+                        const locationText = att['Address'] || att['Location (Lat, Long)'] || 'Location not recorded';
+                        const staffName = att.FullName || att['Full Name'] || 'Unknown';
+
+                        return `
+                        <tr class="hover:bg-slate-50/60 border-b border-slate-100 transition text-xs">
+                            <td class="p-3.5 whitespace-nowrap">
+                                <div class="font-bold text-slate-800">${date ? date.toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit', hour12: true}) : '-'}</div>
+                                <div class="text-[11px] text-slate-400 font-medium">${date ? date.toLocaleDateString('en-IN') : att.Timestamp}</div>
+                            </td>
+                            <td class="p-3.5 whitespace-nowrap">
+                                <div class="font-mono font-bold text-indigo-600 text-[11px]">${att.EmployeeID || att['Employee ID']}</div>
+                                <div class="font-semibold text-slate-800">${staffName}</div>
+                            </td>
+                            <td class="p-3.5 whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold ${isIn ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-rose-700 bg-rose-50 border border-rose-200'}">${stat}</span>
+                            </td>
+                            <td class="p-3.5 whitespace-nowrap">
+                                ${photoUrl ? `
+                                    <button data-record-idx="${idx}" class="inspect-photo-btn text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">
+                                        📸 Inspect
+                                    </button>
+                                ` : '<span class="text-slate-300 text-[11px]">No Snap</span>'}
+                            </td>
+                            <td class="p-3.5 text-[11px] text-slate-600 max-w-xs truncate font-medium" title="${locationText}">${locationText}</td>
+                            <td class="p-3.5 whitespace-nowrap text-[11px] text-slate-400">${att['Time Source'] || 'GAS-Sync'}</td>
+                        </tr>
+                    `}).join('');
+
+                    el.attendanceContainer.innerHTML = `
+                        <table class="w-full text-left">
+                            <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 sticky top-0 border-b border-slate-200 z-10">
+                                <tr><th class="p-3">Punch Time</th><th class="p-3">Staff Details</th><th class="p-3">Action</th><th class="p-3">Face Lightbox</th><th class="p-3">Location Geo</th><th class="p-3">Source</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                        </table>
+                    `;
+
+                    document.querySelectorAll('.inspect-photo-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const recordIdx = parseInt(e.currentTarget.getAttribute('data-record-idx'), 10);
+                            const record = currentFilteredAttendance[recordIdx];
+                            if (record) openLightbox(record);
+                        });
+                    });
                 }
 
-                return matchesSearch && matchesDept && matchesMonth && matchesDate;
-            });
+                                        // Live Dynamic Filtering
+                        let debounceTimer;
+                        [el.nameFilter, el.departmentFilter, el.fromDateFilter, el.toDateFilter].forEach(input => {
+                            input.addEventListener('input', () => {
+                                clearTimeout(debounceTimer);
+                                debounceTimer = setTimeout(renderAttendanceTable, 150);
+                            });
+                        });
 
-            if (currentFilteredAttendance.length === 0) {
-                el.attendanceContainer.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 font-medium">No telemetry records found for applied filters.</div>';
-                return;
-            }
+                        // "This Month" Quick Button (1st of Month -> Today)
+                        el.thisMonthBtn.addEventListener('click', () => {
+                            const t = new Date();
+                            el.fromDateFilter.value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-01`;
+                            el.toDateFilter.value = getTodayYMD();
+                            renderAttendanceTable();
+                        });
 
-            const rows = currentFilteredAttendance.map((att, idx) => {
-                const date = parseCustomDate(att.Timestamp);
-                const stat = (att.Status || att['Status (IN/OUT)'] || '').toUpperCase();
-                const isIn = stat === 'IN';
-                const photoUrl = att.PhotoURL || att['Photo URL'] || att['Photo Link'] || '';
-                const locationText = att['Address'] || att['Location (Lat, Long)'] || 'Location not recorded';
-                const staffName = att.FullName || att['Full Name'] || 'Unknown';
-
-                return `
-                <tr class="hover:bg-slate-50/60 border-b border-slate-100 transition text-xs">
-                    <td class="p-3.5 whitespace-nowrap">
-                        <div class="font-bold text-slate-800">${date ? date.toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit', hour12: true}) : '-'}</div>
-                        <div class="text-[11px] text-slate-400 font-medium">${date ? date.toLocaleDateString('en-IN') : att.Timestamp}</div>
-                    </td>
-                    <td class="p-3.5 whitespace-nowrap">
-                        <div class="font-mono font-bold text-indigo-600 text-[11px]">${att.EmployeeID || att['Employee ID']}</div>
-                        <div class="font-semibold text-slate-800">${staffName}</div>
-                    </td>
-                    <td class="p-3.5 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold ${isIn ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-rose-700 bg-rose-50 border border-rose-200'}">${stat}</span>
-                    </td>
-                    <td class="p-3.5 whitespace-nowrap">
-                        ${photoUrl ? `
-                            <button data-record-idx="${idx}" class="inspect-photo-btn text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">
-                                📸 Inspect
-                            </button>
-                        ` : '<span class="text-slate-300 text-[11px]">No Snap</span>'}
-                    </td>
-                    <td class="p-3.5 text-[11px] text-slate-600 max-w-xs truncate font-medium" title="${locationText}">${locationText}</td>
-                    <td class="p-3.5 whitespace-nowrap text-[11px] text-slate-400">${att['Time Source'] || 'GAS-Sync'}</td>
-                </tr>
-            `}).join('');
-
-            el.attendanceContainer.innerHTML = `
-                <table class="w-full text-left">
-                    <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 sticky top-0 border-b border-slate-200 z-10">
-                        <tr><th class="p-3">Punch Time</th><th class="p-3">Staff Details</th><th class="p-3">Action</th><th class="p-3">Face Lightbox</th><th class="p-3">Location Geo</th><th class="p-3">Source</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
-                </table>
-            `;
-
-            // Attach Lightbox Listeners cleanly
-            document.querySelectorAll('.inspect-photo-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const recordIdx = parseInt(e.currentTarget.getAttribute('data-record-idx'), 10);
-                    const record = currentFilteredAttendance[recordIdx];
-                    if (record) openLightbox(record);
-                });
-            });
-        }
+                        // Reset Filters Button (Back to Today)
+                        el.clearFiltersBtn.addEventListener('click', () => {
+                            const todayYMD = getTodayYMD();
+                            el.nameFilter.value = '';
+                            el.departmentFilter.value = '';
+                            el.fromDateFilter.value = todayYMD;
+                            el.toDateFilter.value = todayYMD;
+                            renderAttendanceTable();
+                        });
 
         // --- LIGHTBOX CONTROLLER ---
         function openLightbox(record) {
@@ -744,37 +827,112 @@ el.onLeaveToday.textContent = leaveCount;
         });
 
 
-        // --- ABSENT LIST MODAL CONTROLLER ---
-el.absentCard.addEventListener('click', () => {
-    el.absentModalSubtitle.textContent = `${new Date().toLocaleDateString('en-IN')} • Total ${todaysAbsentEmployees.length} Unmarked`;
-    
-    if (todaysAbsentEmployees.length === 0) {
-        el.absentListContainer.innerHTML = '<div class="py-8 text-center text-xs text-emerald-600 font-bold">Sabhi employees present hain ya approved leave par hain!</div>';
-    } else {
-        el.absentListContainer.innerHTML = todaysAbsentEmployees.map(emp => {
-            const name = emp.FullName || emp['Full Name'] || emp.Name || 'Unknown';
-            const id = emp.EmployeeID || emp['Employee ID'] || '-';
-            const dept = emp.Department || 'General';
-            const unit = emp.Unit || '';
-            return `
-                <div class="py-3 flex items-center justify-between text-xs">
-                    <div>
-                        <div class="font-bold text-slate-800">${name}</div>
-                        <div class="text-[11px] text-slate-400 font-mono">${id} ${unit ? '• ' + unit : ''}</div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-bold text-[11px] border border-rose-100">${dept}</span>
-                </div>
-            `;
-        }).join('');
-    }
-    
-    el.absentModal.classList.remove('hidden');
-    logToSheet('VIEW_ABSENT_LIST', `Viewed today's absent list (${todaysAbsentEmployees.length} staff)`);
-});
+                            // --- ABSENT LIST MODAL CONTROLLER ---
+                    el.absentCard.addEventListener('click', () => {
+                        el.absentModalSubtitle.textContent = `${new Date().toLocaleDateString('en-IN')} • Total ${todaysAbsentEmployees.length} Unmarked`;
+                        
+                        if (todaysAbsentEmployees.length === 0) {
+                            el.absentListContainer.innerHTML = '<div class="py-8 text-center text-xs text-emerald-600 font-bold">Sabhi employees present hain ya approved leave par hain!</div>';
+                        } else {
+                            el.absentListContainer.innerHTML = todaysAbsentEmployees.map(emp => {
+                                const name = emp.FullName || emp['Full Name'] || emp.Name || 'Unknown';
+                                const id = emp.EmployeeID || emp['Employee ID'] || '-';
+                                const dept = emp.Department || 'General';
+                                const unit = emp.Unit || '';
+                                return `
+                                    <div class="py-3 flex items-center justify-between text-xs">
+                                        <div>
+                                            <div class="font-bold text-slate-800">${name}</div>
+                                            <div class="text-[11px] text-slate-400 font-mono">${id} ${unit ? '• ' + unit : ''}</div>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-bold text-[11px] border border-rose-100">${dept}</span>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                        
+                        el.absentModal.classList.remove('hidden');
+                        logToSheet('VIEW_ABSENT_LIST', `Viewed today's absent list (${todaysAbsentEmployees.length} staff)`);
+                    });
 
-el.closeAbsentModal.addEventListener('click', () => {
-    el.absentModal.classList.add('hidden');
-});
+                    el.closeAbsentModal.addEventListener('click', () => {
+                        el.absentModal.classList.add('hidden');
+                    });
+
+                    // --- HOLIDAYS MODAL CONTROLLER ---
+                    function renderHolidaysList(filterType = 'ALL') {
+                        const list = (allData.holidays || []).filter(h => {
+                            if (filterType === 'ALL') return true;
+                            const rel = String(h.Religion || h.Type || h.Category || 'General').trim().toLowerCase();
+                            return rel === filterType.toLowerCase();
+                        }).sort((a, b) => {
+                            const da = parseCustomDate(a.Date || a.HolidayDate || a['Holiday Date']);
+                            const db = parseCustomDate(b.Date || b.HolidayDate || b['Holiday Date']);
+                            return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+                        });
+
+                        if (list.length === 0) {
+                            el.holidaysListContainer.innerHTML = '<div class="py-8 text-center text-xs text-slate-400 font-medium">Is category me koi holiday list nahi hai. Google Sheet me "Holidays" tab check karein.</div>';
+                            return;
+                        }
+
+                        const todayYMD = getTodayYMD();
+
+                        el.holidaysListContainer.innerHTML = list.map(h => {
+                            const d = parseCustomDate(h.Date || h.HolidayDate || h['Holiday Date']);
+                            const name = h.HolidayName || h['Holiday Name'] || h.Occasion || 'Holiday';
+                            const religion = String(h.Religion || h.Type || h.Category || 'General').trim();
+                            const relLower = religion.toLowerCase();
+
+                            let badgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                            if (relLower === 'hindu') badgeClass = 'bg-orange-50 text-orange-700 border-orange-200';
+                            else if (relLower === 'muslim') badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                            else if (relLower === 'general' || relLower === 'national' || relLower === 'all') badgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+
+                            const dYMD = d ? toLocalYMD(d) : '';
+                            const isToday = dYMD === todayYMD;
+                            const isUpcoming = dYMD > todayYMD;
+
+                            return `
+                                <div class="py-3 flex items-center justify-between gap-3 text-xs ${isToday ? 'bg-indigo-50/40 px-2 rounded-lg' : ''}">
+                                    <div>
+                                        <div class="font-bold text-slate-800 flex items-center gap-2">
+                                            <span>${name}</span>
+                                            ${isToday ? '<span class="text-[10px] font-extrabold bg-indigo-600 text-white px-2 py-0.5 rounded-full">TODAY</span>' : ''}
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">
+                                            ${d ? d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', weekday: 'long' }) : (h.Date || '-')}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-1 rounded-md font-bold text-[11px] border ${badgeClass}">${religion}</span>
+                                        <span class="text-[10px] font-semibold ${isUpcoming || isToday ? 'text-emerald-600' : 'text-slate-400'}">
+                                            ${isToday ? 'Active' : (isUpcoming ? 'Upcoming' : 'Passed')}
+                                        </span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+
+                    el.openHolidaysBtn.addEventListener('click', () => {
+                        renderHolidaysList('ALL');
+                        el.holidaysModal.classList.remove('hidden');
+                        logToSheet('VIEW_HOLIDAYS', 'Opened Holidays List');
+                    });
+
+                    el.closeHolidaysModal.addEventListener('click', () => {
+                        el.holidaysModal.classList.add('hidden');
+                    });
+
+                    document.querySelectorAll('.hol-tab-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            document.querySelectorAll('.hol-tab-btn').forEach(b => b.classList.remove('ring-2', 'ring-indigo-400'));
+                            e.currentTarget.classList.add('ring-2', 'ring-indigo-400');
+                            renderHolidaysList(e.currentTarget.getAttribute('data-hol-filter'));
+                        });
+                    });
+
 
 
 // --- APPROVED LEAVE LIST MODAL CONTROLLER ---
@@ -818,85 +976,151 @@ el.closeLeaveModal.addEventListener('click', () => {
 });
 
 
+            // --- FILTER INITIALIZATION (DEFAULT = TODAY) ---
+            function initializeFilters() {
+                const depts = [...new Set(allData.employees.map(e => e.Department).filter(Boolean))].sort();
+                el.departmentFilter.innerHTML = '<option value="">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
 
-        // --- FILTER INITIALIZATION (MONTHS & DEPTS) ---
-        function initializeFilters() {
-            // Departments
-            const depts = [...new Set(allData.employees.map(e => e.Department).filter(Boolean))].sort();
-            el.departmentFilter.innerHTML = '<option value="">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+                const todayYMD = getTodayYMD();
+                if (!el.fromDateFilter.value) el.fromDateFilter.value = todayYMD;
+                if (!el.toDateFilter.value) el.toDateFilter.value = todayYMD;
+            }
 
-            // Extract All Unique Months from Attendance History
-            const monthSet = new Set();
-            allData.attendance.forEach(att => {
-                const d = parseCustomDate(att.Timestamp);
-                if (d) {
-                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    monthSet.add(key);
+            // --- RANGE SUMMARY CALCULATOR (PRESENT / LEAVE / ABSENT / HOLIDAY) ---
+            function updateRangeSummary(fromYMD, toYMD, searchTerm, selectedDept) {
+                const matchingEmployees = allData.employees.filter(emp => {
+                    const name = String(emp.FullName || emp['Full Name'] || emp.Name || '').toLowerCase();
+                    const id = String(emp.EmployeeID || emp['Employee ID'] || '').toLowerCase();
+                    const dept = emp.Department || '';
+                    const matchesSearch = !searchTerm || name.includes(searchTerm) || id.includes(searchTerm);
+                    const matchesDept = !selectedDept || dept === selectedDept;
+                    return matchesSearch && matchesDept;
+                });
+
+                if (!fromYMD || !toYMD || fromYMD > toYMD || matchingEmployees.length === 0) {
+                    el.rangePresentCount.textContent = '0';
+                    el.rangeLeaveCount.textContent = '0';
+                    el.rangeAbsentCount.textContent = '0';
+                    el.rangeHolidayCount.textContent = '0';
+                    return;
                 }
-            });
 
-            const sortedMonths = Array.from(monthSet).sort().reverse();
-            let monthOptions = '<option value="ALL">All Available Months</option>';
-            
-            sortedMonths.forEach(mKey => {
-                const [y, m] = mKey.split('-');
-                const monthName = new Date(parseInt(y), parseInt(m) - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
-                monthOptions += `<option value="${mKey}">${monthName}</option>`;
-            });
+                // Index IN punches as "empId|YYYY-MM-DD"
+                const presentSet = new Set();
+                allData.attendance.forEach(att => {
+                    const d = parseCustomDate(att.Timestamp);
+                    const stat = String(att.Status || att['Status (IN/OUT)'] || '').trim().toUpperCase();
+                    const empId = String(att.EmployeeID || att['Employee ID'] || '').trim();
+                    if (d && stat === 'IN' && empId) {
+                        presentSet.add(`${empId}|${toLocalYMD(d)}`);
+                    }
+                });
 
-            el.monthFilter.innerHTML = monthOptions;
-            el.monthFilter.value = 'ALL'; // Show entire history by default
-            el.dateFilter.value = '';     // Don't limit to single day
-        }
+                // Normalize Holidays Map: "YYYY-MM-DD" -> array of holiday objects
+                const holidayMap = {};
+                allData.holidays.forEach(h => {
+                    const hd = parseCustomDate(h.Date || h.HolidayDate || h['Holiday Date']);
+                    if (hd) {
+                        const key = toLocalYMD(hd);
+                        if (!holidayMap[key]) holidayMap[key] = [];
+                        holidayMap[key].push({
+                            name: h.HolidayName || h['Holiday Name'] || h.Occasion || 'Holiday',
+                            religion: String(h.Religion || h.Type || h.Category || 'All').trim().toLowerCase()
+                        });
+                    }
+                });
 
-        // Live Dynamic Filtering
-        let debounceTimer;
-        [el.nameFilter, el.departmentFilter, el.monthFilter, el.dateFilter].forEach(input => {
-            input.addEventListener('input', () => {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(renderAttendanceTable, 150);
-            });
-        });
+                let presentDays = 0;
+                let leaveDays = 0;
+                let absentDays = 0;
+                let uniqueHolidaysInRange = new Set();
 
-        // Reset Filters Button
-        el.clearFiltersBtn.addEventListener('click', () => {
-            el.nameFilter.value = '';
-            el.departmentFilter.value = '';
-            el.monthFilter.value = 'ALL';
-            el.dateFilter.value = '';
-            renderAttendanceTable();
-        });
+                const todayYMD = getTodayYMD();
+                let cursor = new Date(fromYMD + 'T00:00:00');
+                const endLimit = new Date(toYMD + 'T00:00:00');
+                let safetyCounter = 0;
+
+                while (cursor <= endLimit && safetyCounter < 366) {
+                    const dayStr = toLocalYMD(cursor);
+                    const dayHolidays = holidayMap[dayStr] || [];
+                    if (dayHolidays.length > 0) uniqueHolidaysInRange.add(dayStr);
+
+                    matchingEmployees.forEach(emp => {
+                        const empId = String(emp.EmployeeID || emp['Employee ID'] || '').trim();
+                        const empReligion = String(emp.Religion || '').trim().toLowerCase();
+
+                        // 1. Check Present
+                        if (presentSet.has(`${empId}|${dayStr}`)) {
+                            presentDays++;
+                            return;
+                        }
+
+                        // 2. Check Approved Leave
+                        const onApprovedLeave = allData.leave.some(l => {
+                            if (String(l.Status || '').trim().toLowerCase() !== 'approved') return false;
+                            if (String(l.EmployeeID || l['Employee ID'] || '').trim() !== empId) return false;
+                            const s = parseCustomDate(l.StartDate || l['Start Date']);
+                            const e = parseCustomDate(l.EndDate || l['End Date']);
+                            if (!s || !e) return false;
+                            return dayStr >= toLocalYMD(s) && dayStr <= toLocalYMD(e);
+                        });
+                        if (onApprovedLeave) {
+                            leaveDays++;
+                            return;
+                        }
+
+                        // 3. Check Applicable Holiday (All/General OR matching Religion)
+                        const isHolidayForEmp = dayHolidays.some(h =>
+                            h.religion === 'all' || h.religion === 'general' || h.religion === 'national' || (empReligion && h.religion === empReligion)
+                        );
+                        if (isHolidayForEmp) return;
+
+                        // 4. Otherwise Absent (only up to Today)
+                        if (dayStr <= todayYMD) {
+                            absentDays++;
+                        }
+                    });
+
+                    cursor.setDate(cursor.getDate() + 1);
+                    safetyCounter++;
+                }
+
+                el.rangePresentCount.textContent = presentDays;
+                el.rangeLeaveCount.textContent = leaveDays;
+                el.rangeAbsentCount.textContent = absentDays;
+                el.rangeHolidayCount.textContent = uniqueHolidaysInRange.size;
+            }
+                    
 
 
-        // --- CSV EXPORT ENGINE ---
-        el.exportCsvBtn.addEventListener('click', () => {
-            if (!currentFilteredAttendance.length) return alert('No attendance records to export.');
+                    // CSV Export Filename Fix
+                el.exportCsvBtn.addEventListener('click', () => {
+                    if (!currentFilteredAttendance.length) return alert('No attendance records to export.');
 
-            const headers = ['Timestamp', 'Date', 'Time', 'EmployeeID', 'Staff Name', 'Action (IN/OUT)', 'Location', 'Auth Source'];
-            const rows = currentFilteredAttendance.map(att => {
-                const d = parseCustomDate(att.Timestamp);
-                return [
-                    `"${att.Timestamp || ''}"`,
-                    `"${d ? d.toLocaleDateString('en-IN') : ''}"`,
-                    `"${d ? d.toLocaleTimeString('en-IN') : ''}"`,
-                    `"${att.EmployeeID || att['Employee ID'] || ''}"`,
-                    `"${att.FullName || att['Full Name'] || ''}"`,
-                    `"${att.Status || att['Status (IN/OUT)'] || ''}"`,
-                    `"${(att.Address || att['Location (Lat, Long)'] || '').replace(/"/g, '""')}"`,
-                    `"${att['Time Source'] || ''}"`
-                ].join(',');
-            });
+                    const headers = ['Timestamp', 'Date', 'Time', 'EmployeeID', 'Staff Name', 'Action (IN/OUT)', 'Location', 'Auth Source'];
+                    const rows = currentFilteredAttendance.map(att => {
+                        const d = parseCustomDate(att.Timestamp);
+                        return [
+                            `"${att.Timestamp || ''}"`,
+                            `"${d ? d.toLocaleDateString('en-IN') : ''}"`,
+                            `"${d ? d.toLocaleTimeString('en-IN') : ''}"`,
+                            `"${att.EmployeeID || att['Employee ID'] || ''}"`,
+                            `"${att.FullName || att['Full Name'] || ''}"`,
+                            `"${att.Status || att['Status (IN/OUT)'] || ''}"`,
+                            `"${(att.Address || att['Location (Lat, Long)'] || '').replace(/"/g, '""')}"`,
+                            `"${att['Time Source'] || ''}"`
+                        ].join(',');
+                    });
 
-            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement('a');
-            link.setAttribute('href', encodedUri);
-            link.setAttribute('download', `attendify_records_${el.monthFilter.value}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            logToSheet('EXPORT_CSV', `Exported ${currentFilteredAttendance.length} records (${el.monthFilter.value})`);
-        });
+                    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+                    const link = document.createElement('a');
+                    link.setAttribute('href', encodeURI(csvContent));
+                    link.setAttribute('download', `attendify_${el.fromDateFilter.value}_to_${el.toDateFilter.value}.csv`);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    logToSheet('EXPORT_CSV', `Exported ${currentFilteredAttendance.length} records (${el.fromDateFilter.value} to ${el.toDateFilter.value})`);
+                });
 
         // Is updated function ko script me add karein:
         window.updateLeaveStatus = async function(leaveId, newStatus) {
