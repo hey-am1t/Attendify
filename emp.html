@@ -152,15 +152,9 @@
 
     <!-- Tab: Holidays -->
     <section id="tab-holidays" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <h3 class="text-sm font-extrabold text-slate-900">Holidays Schedule</h3>
-        <div class="flex items-center gap-2">
-          <button id="hol-mine-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white">My Holidays</button>
-          <button id="hol-all-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">All Holidays</button>
-        </div>
-      </div>
-      <div id="holidays-container" class="divide-y divide-slate-100"></div>
-    </section>
+  <h3 class="text-sm font-extrabold text-slate-900">My Upcoming Holidays</h3>
+  <div id="holidays-container" class="divide-y divide-slate-100"></div>
+</section>
 
     <footer class="text-center text-xs text-slate-400 py-2">
       © 2026 Attendify • Amit Rao
@@ -353,7 +347,7 @@
       renderLeaveBalances(leaveMaster);
       renderAttendanceViews(selYM, daysInMonth, yy, mm, byDay, approvedLeaveDays, holidayDays);
       renderLeaveHistory(leaveHistory || []);
-      renderHolidays(state.holidayScope === 'all' ? (allHolidays || []) : (holidays || []));
+      renderHolidays(holidays || []);
     }
 
     function renderLeaveBalances(lm) {
@@ -381,13 +375,26 @@
 
       const rows = [];
       for (let day = daysInMonth; day >= 1; day--) {
-        const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-        const rec = byDay[ymd];
-        let tag = 'Future', cls = 'bg-slate-50 text-slate-400';
-        if (rec?.inTime) { tag = 'Present'; cls = 'bg-emerald-50 text-emerald-700 border-emerald-200'; }
-        else if (leaveSet.has(ymd)) { tag = 'Leave'; cls = 'bg-amber-50 text-amber-700 border-amber-200'; }
-        else if (holSet.has(ymd)) { tag = 'Holiday'; cls = 'bg-purple-50 text-purple-700 border-purple-200'; }
-        else if (ymd <= todayYMD && new Date(yy, mm - 1, day).getDay() !== 0) { tag = 'Absent'; cls = 'bg-rose-50 text-rose-700 border-rose-200'; }
+        // Table rows loop ke andar:
+const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
+let tag = 'Future', cls = 'bg-slate-50 text-slate-400';
+
+if (rec?.inTime) {
+  tag = 'Present';
+  cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+} else if (leaveSet.has(ymd)) {
+  tag = 'Leave';
+  cls = 'bg-amber-50 text-amber-700 border-amber-200';
+} else if (holSet.has(ymd)) {
+  tag = 'Holiday';
+  cls = 'bg-purple-50 text-purple-700 border-purple-200';
+} else if (isSunday) {
+  tag = 'Sunday';
+  cls = 'bg-slate-100 text-slate-600 border-slate-200';
+} else if (ymd <= todayYMD) {
+  tag = 'Absent';
+  cls = 'bg-rose-50 text-rose-700 border-rose-200';
+}
 
         const inStr = rec?.inTime ? rec.inTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
         const outStr = rec?.outTime ? rec.outTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
@@ -410,12 +417,15 @@
 
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-        const rec = byDay[ymd];
-        let dot = 'bg-slate-100 text-slate-500';
-        if (rec?.inTime) dot = 'bg-emerald-500 text-white';
-        else if (leaveSet.has(ymd)) dot = 'bg-amber-400 text-slate-900';
-        else if (holSet.has(ymd)) dot = 'bg-purple-500 text-white';
-        else if (ymd <= todayYMD && new Date(yy, mm - 1, day).getDay() !== 0) dot = 'bg-rose-500 text-white';
+       // Calendar grid loop ke andar:
+const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
+let dot = 'bg-slate-100 text-slate-500';
+
+if (rec?.inTime) dot = 'bg-emerald-500 text-white';
+else if (leaveSet.has(ymd)) dot = 'bg-amber-400 text-slate-900';
+else if (holSet.has(ymd)) dot = 'bg-purple-500 text-white';
+else if (isSunday) dot = 'bg-slate-200 text-slate-600';
+else if (ymd <= todayYMD) dot = 'bg-rose-500 text-white';
         calCells.push(`<div class="h-10 rounded-xl flex items-center justify-center font-bold ${dot}">${day}</div>`);
       }
 
@@ -555,19 +565,6 @@
       });
     });
 
-    $('hol-mine-btn').addEventListener('click', () => {
-      state.holidayScope = 'mine';
-      $('hol-mine-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white';
-      $('hol-all-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
-      renderHolidays(state.data?.holidays || []);
-    });
-
-    $('hol-all-btn').addEventListener('click', () => {
-      state.holidayScope = 'all';
-      $('hol-all-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white';
-      $('hol-mine-btn').className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
-      renderHolidays(state.data?.allHolidays || []);
-    });
 
     // Boot from saved active account
     const savedAccounts = getAccounts();
