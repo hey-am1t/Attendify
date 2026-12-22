@@ -419,8 +419,7 @@
 
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-  const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-  const rec = byDay[ymd];
+    const rec = byDay[ymd];
   const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
   let dot = 'bg-slate-100 text-slate-500';
 
