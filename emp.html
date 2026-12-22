@@ -375,26 +375,28 @@
 
       const rows = [];
       for (let day = daysInMonth; day >= 1; day--) {
-        // Table rows loop ke andar:
-const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
-let tag = 'Future', cls = 'bg-slate-50 text-slate-400';
+        
+  const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const rec = byDay[ymd];
+  const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
+  let tag = 'Future', cls = 'bg-slate-50 text-slate-400';
 
-if (rec?.inTime) {
-  tag = 'Present';
-  cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-} else if (leaveSet.has(ymd)) {
-  tag = 'Leave';
-  cls = 'bg-amber-50 text-amber-700 border-amber-200';
-} else if (holSet.has(ymd)) {
-  tag = 'Holiday';
-  cls = 'bg-purple-50 text-purple-700 border-purple-200';
-} else if (isSunday) {
-  tag = 'Sunday';
-  cls = 'bg-slate-100 text-slate-600 border-slate-200';
-} else if (ymd <= todayYMD) {
-  tag = 'Absent';
-  cls = 'bg-rose-50 text-rose-700 border-rose-200';
-}
+  if (rec?.inTime) {
+    tag = 'Present';
+    cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  } else if (leaveSet.has(ymd)) {
+    tag = 'Leave';
+    cls = 'bg-amber-50 text-amber-700 border-amber-200';
+  } else if (holSet.has(ymd)) {
+    tag = 'Holiday';
+    cls = 'bg-purple-50 text-purple-700 border-purple-200';
+  } else if (isSunday) {
+    tag = 'Sunday';
+    cls = 'bg-slate-100 text-slate-600 border-slate-200';
+  } else if (ymd <= todayYMD) {
+    tag = 'Absent';
+    cls = 'bg-rose-50 text-rose-700 border-rose-200';
+  }
 
         const inStr = rec?.inTime ? rec.inTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
         const outStr = rec?.outTime ? rec.outTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
@@ -417,17 +419,19 @@ if (rec?.inTime) {
 
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-       // Calendar grid loop ke andar:
-const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
-let dot = 'bg-slate-100 text-slate-500';
+       for (let day = 1; day <= daysInMonth; day++) {
+  const ymd = `${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const rec = byDay[ymd];
+  const isSunday = new Date(yy, mm - 1, day).getDay() === 0;
+  let dot = 'bg-slate-100 text-slate-500';
 
-if (rec?.inTime) dot = 'bg-emerald-500 text-white';
-else if (leaveSet.has(ymd)) dot = 'bg-amber-400 text-slate-900';
-else if (holSet.has(ymd)) dot = 'bg-purple-500 text-white';
-else if (isSunday) dot = 'bg-slate-200 text-slate-600';
-else if (ymd <= todayYMD) dot = 'bg-rose-500 text-white';
-        calCells.push(`<div class="h-10 rounded-xl flex items-center justify-center font-bold ${dot}">${day}</div>`);
-      }
+  if (rec?.inTime) dot = 'bg-emerald-500 text-white';
+  else if (leaveSet.has(ymd)) dot = 'bg-amber-400 text-slate-900';
+  else if (holSet.has(ymd)) dot = 'bg-purple-500 text-white';
+  else if (isSunday) dot = 'bg-slate-200 text-slate-600';
+  else if (ymd <= todayYMD) dot = 'bg-rose-500 text-white';
+  calCells.push(`<div class="h-10 rounded-xl flex items-center justify-center font-bold ${dot}">${day}</div>`);
+}
 
       $('calendar-view').innerHTML = calCells.join('');
       $('daywise-view').innerHTML = `
